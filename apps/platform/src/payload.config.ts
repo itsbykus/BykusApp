@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pluginCollections } from '@bykus/registry'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -27,6 +28,8 @@ const plugins: Plugin[] = [
     collections: {
       domains: {},
       media: {},
+      // Eklenti koleksiyonları her zaman kiracıya bağlı.
+      ...Object.fromEntries(pluginCollections.map((c) => [c.slug, {}])),
     },
     userHasAccessToAllTenants: (user) => isSuperAdmin(user),
     tenantsArrayField: {
@@ -90,7 +93,7 @@ export default buildConfig({
     supportedLanguages: { tr, en },
     fallbackLanguage: 'tr',
   },
-  collections: withAudit([Users, Tenants, Domains, Plans, Media, AuditLogs]),
+  collections: withAudit([Users, Tenants, Domains, Plans, Media, AuditLogs, ...pluginCollections]),
   editor: lexicalEditor(),
   secret,
   // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.

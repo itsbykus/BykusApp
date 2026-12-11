@@ -1,5 +1,7 @@
+import { themeIds } from '@bykus/registry'
 import type { CollectionConfig } from 'payload'
 import { authenticated, superAdminOnly } from '../access'
+import { oneOf } from '../validate'
 
 export const Tenants: CollectionConfig = {
   slug: 'tenants',
@@ -38,6 +40,13 @@ export const Tenants: CollectionConfig = {
       ],
     },
     { name: 'plan', label: 'Paket', type: 'relationship', relationTo: 'plans' },
-    { name: 'theme', label: 'Tema', type: 'text', defaultValue: 'base' },
+    {
+      name: 'theme',
+      label: 'Tema',
+      type: 'text',
+      defaultValue: 'base',
+      validate: oneOf(themeIds),
+      admin: { description: `Mevcut: ${themeIds.join(', ')}` },
+    },
   ],
 }

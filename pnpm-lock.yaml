@@ -189,6 +189,9 @@ importers:
 
   apps/platform:
     dependencies:
+      '@bykus/registry':
+        specifier: workspace:*
+        version: link:../../packages/registry
       '@payloadcms/db-postgres':
         specifier: 3.96.0
         version: 3.96.0(payload@3.96.0(graphql@16.15.0)(typescript@5.9.3))
@@ -259,6 +262,9 @@ importers:
       '@bykus/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@bykus/theme-base':
+        specifier: workspace:*
+        version: link:../../themes/base
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -284,6 +290,12 @@ importers:
       vitest:
         specifier: 4.1.12
         version: 4.1.12(@types/node@26.6.12)(happy-dom@21.0.4)(vite@7.3.8(@types/node@26.6.12)(sass@1.77.4)(tsx@4.23.15))
+
+  themes/base:
+    dependencies:
+      '@bykus/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
 
 packages:
 

@@ -225,3 +225,22 @@ describe('denetim kaydı', () => {
     ).rejects.toThrow()
   })
 })
+
+describe('registry doğrulaması', () => {
+  it('kayıtlı olmayan temayı reddeder', async () => {
+    await expect(
+      payload.update({ collection: 'tenants', id: tenantA.id, data: { theme: 'yok-boyle' } }),
+    ).rejects.toThrow(/Tema/)
+    const t = await payload.findByID({ collection: 'tenants', id: tenantA.id })
+    expect(t.theme).toBe('base')
+  })
+
+  it('pakette kayıtlı olmayan eklentiyi reddeder', async () => {
+    await expect(
+      payload.create({
+        collection: 'plans',
+        data: { name: 'X', slug: 'x', themes: ['base'], plugins: ['yok-boyle'] },
+      }),
+    ).rejects.toThrow(/İzinli eklentiler/)
+  })
+})

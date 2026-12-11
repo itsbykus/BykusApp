@@ -1,5 +1,7 @@
+import { pluginIds, themeIds } from '@bykus/registry'
 import type { CollectionConfig } from 'payload'
 import { authenticated, superAdminOnly } from '../access'
+import { oneOf } from '../validate'
 
 export const Plans: CollectionConfig = {
   slug: 'plans',
@@ -17,9 +19,23 @@ export const Plans: CollectionConfig = {
   fields: [
     { name: 'name', label: 'Ad', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true },
-    // Tema/eklenti kimlikleri; Faz 2'de registry'den seçilebilir listeye dönüşecek.
-    { name: 'themes', label: 'İzinli temalar', type: 'text', hasMany: true },
-    { name: 'plugins', label: 'İzinli eklentiler', type: 'text', hasMany: true },
+    // select yerine text: Postgres'te select enum olur, her yeni tema/eklenti migration isterdi.
+    {
+      name: 'themes',
+      label: 'İzinli temalar',
+      type: 'text',
+      hasMany: true,
+      validate: oneOf(themeIds),
+      admin: { description: `Mevcut: ${themeIds.join(', ') || '(yok)'}` },
+    },
+    {
+      name: 'plugins',
+      label: 'İzinli eklentiler',
+      type: 'text',
+      hasMany: true,
+      validate: oneOf(pluginIds),
+      admin: { description: `Mevcut: ${pluginIds.join(', ') || '(yok)'}` },
+    },
     {
       name: 'limits',
       label: 'Limitler',

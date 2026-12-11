@@ -3,9 +3,9 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 2 — SDK + registry
-- **Son biten adım:** 2.2 çekirdek bloklar (`packages/sdk/src/blocks`)
-- **Sıradaki adım:** 2.3 `packages/registry` + üretim betiği
-- **Durum:** yarım: registry paketi + üretici hazır; platform bağlantısı `themes/base` iskeletinden sonra (2.4)
+- **Son biten adım:** 2.4 `pnpm new:theme` / `pnpm new:plugin`; registry platforma bağlandı, `themes/base` iskeleti
+- **Sıradaki adım:** 2.5 `.claude/skills` (yeni-tema, yeni-eklenti) + THEME-GUIDE.md, PLUGIN-GUIDE.md
+- **Durum:** faz içinde
 
 ## Açık notlar / kararlar
 

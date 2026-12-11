@@ -12,7 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@bykus/sdk": "workspace:*"
+    "@bykus/sdk": "workspace:*",
+    "@bykus/theme-base": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

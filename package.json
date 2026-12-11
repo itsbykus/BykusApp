@@ -12,7 +12,10 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "registry": "node packages/registry/scripts/generate.ts",
+    "new:theme": "node packages/registry/scripts/new.ts theme",
+    "new:plugin": "node packages/registry/scripts/new.ts plugin"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

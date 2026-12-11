@@ -4,6 +4,7 @@ import path from 'node:path'
 import { definePlugin, defineTheme } from '@bykus/sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 import { generate, ROOT, render } from '../scripts/generate.ts'
+import { scaffold } from '../scripts/new.ts'
 import { checkRegistry } from '../src/check'
 
 const tokens = {
@@ -85,5 +86,29 @@ describe('üretim betiği', () => {
   it('repodaki registry güncel (değilse: pnpm registry)', async () => {
     root = await mkdtemp(path.join(tmpdir(), 'bykus-reg-'))
     expect(await generate(ROOT, true)).toEqual([])
+  })
+})
+
+describe('iskelet komutu', () => {
+  let root: string
+  afterEach(() => rm(root, { recursive: true, force: true }))
+
+  it('tema ve eklenti iskeletini yazar, registry’ye ekler', async () => {
+    root = await mkdtemp(path.join(tmpdir(), 'bykus-new-'))
+    await mkdir(path.join(root, 'packages/registry/src'), { recursive: true })
+    await writeFile(path.join(root, 'packages/registry/package.json'), '{}')
+
+    await scaffold(root, 'theme', 'koyu', 'Koyu Tema')
+    await scaffold(root, 'plugin', 'randevu')
+    const schema = await readFile(path.join(root, 'themes/koyu/schema.ts'), 'utf8')
+    expect(schema).toContain("id: 'koyu'")
+    expect(schema).toContain("name: 'Koyu Tema'")
+    const gen = await readFile(path.join(root, 'packages/registry/src/generated.ts'), 'utf8')
+    expect(gen).toContain('[theme_koyu]')
+    expect(gen).toContain('[plugin_randevu]')
+
+    await expect(scaffold(root, 'theme', 'koyu')).rejects.toThrow(/Zaten var/)
+    await expect(scaffold(root, 'theme', 'Koyu')).rejects.toThrow(/Geçersiz kimlik/)
+    await expect(scaffold(root, 'theme', 'x', "a'b")).rejects.toThrow(/içeremez/)
   })
 })

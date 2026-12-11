@@ -170,6 +170,9 @@ export interface Tenant {
   slug: string;
   status: 'active' | 'suspended';
   plan?: (number | null) | Plan;
+  /**
+   * Mevcut: base
+   */
   theme?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -182,7 +185,13 @@ export interface Plan {
   id: number;
   name: string;
   slug: string;
+  /**
+   * Mevcut: base
+   */
   themes?: string[] | null;
+  /**
+   * Mevcut: (yok)
+   */
   plugins?: string[] | null;
   limits?: {
     maxPages?: number | null;

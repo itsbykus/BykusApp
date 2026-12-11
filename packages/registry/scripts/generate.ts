@@ -17,7 +17,8 @@ const listPackages = async (root: string, dir: string, prefix: string) => {
   const ids: string[] = []
   for (const e of entries
     .filter((e) => e.isDirectory())
-    .sort((a, b) => a.name.localeCompare(b.name))) {
+    // Locale'den bağımsız sıra: her makinede aynı çıktı.
+    .sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const file = path.join(root, dir, e.name, 'package.json')
     const pkg = JSON.parse(await readFile(file, 'utf8').catch(() => 'null'))
     if (!pkg) continue

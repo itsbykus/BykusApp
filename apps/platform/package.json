@@ -15,6 +15,7 @@
     "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run"
   },
   "dependencies": {
+    "@bykus/registry": "workspace:*",
     "@payloadcms/db-postgres": "3.96.0",
     "@payloadcms/next": "3.96.0",
     "@payloadcms/plugin-multi-tenant": "3.96.0",
