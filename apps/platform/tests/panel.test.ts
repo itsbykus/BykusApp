@@ -520,7 +520,8 @@ describe('owner editör yönetimi', () => {
         overrideAccess: false,
       })
     await expect(addF()).rejects.toThrow(/yeni şifre/)
-    // Owner şifreyi değiştirse de işaret kalkmaz; hesap sahibi değiştirince kalkar.
+    // Owner şifreyi değiştirse de, hesap "kendi" şifresini değiştirse de işaret kalkmaz
+    // (owner o hesapla giriş yapıp bunu yapabilir). Yalnızca süper yöneticinin şifresi kaldırır.
     await payload.update({
       collection: 'users',
       id: u.id,
@@ -537,8 +538,29 @@ describe('owner editör yönetimi', () => {
       user: as(self),
       overrideAccess: false,
     })
-    const ok = await addF()
+    await expect(addF()).rejects.toThrow(/yeni şifre/)
+    const ok = await addF({ password: 'Super-Belirledi-1!' })
     expect(ok.tenants?.length).toBe(2)
+
+    // Süper yöneticinin açtığı editörün şifresini owner değiştirirse hesap işaretlenir.
+    const clean = await payload.create({
+      collection: 'users',
+      data: {
+        email: 'temiz@example.test',
+        password: 'Test-12345!',
+        roles: ['user'],
+        tenants: [{ tenant: tenantE.id, roles: ['editor'] }],
+      },
+    })
+    await payload.update({
+      collection: 'users',
+      id: clean.id,
+      data: { password: 'Owner-Bilir-2!' },
+      user: as(ownerE),
+      overrideAccess: false,
+    })
+    const flagged = await payload.findByID({ collection: 'users', id: clean.id, depth: 0 })
+    expect(flagged.ownerProvisioned).toBe(true)
   })
 
   it('editör yükseltilemez; owner kendi atamasını değiştiremez', async () => {

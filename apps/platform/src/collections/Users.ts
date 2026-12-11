@@ -46,8 +46,10 @@ const tenantIdsOf = (rows: unknown) =>
   ((rows as { tenant?: unknown }[] | null | undefined) ?? []).map((r) => idOf(r.tenant))
 
 /**
- * Owner'ın açtığı hesabın şifresini owner bilir. Hesap sahibi ya da süper yönetici şifreyi
- * değiştirene kadar `ownerProvisioned` işaretli kalır ve hesap başka siteye eklenemez.
+ * Şifresini (ya da e-postasını) bir site sahibinin belirlediği hesap `ownerProvisioned` işaretlidir:
+ * owner bu hesapla giriş yapabilir. İşareti yalnızca süper yöneticinin belirlediği şifre kaldırır;
+ * hesabın "kendi" şifre değişikliği yetmez, çünkü onu da owner yapabilir. İşaretli hesap başka
+ * siteye eklenemez.
  */
 const trackOwnerProvisioning: CollectionBeforeChangeHook = ({
   data,
@@ -56,9 +58,13 @@ const trackOwnerProvisioning: CollectionBeforeChangeHook = ({
   req,
 }) => {
   const actor = req.user
-  const trusted = !actor || isSuperAdmin(actor) || actor.id === originalDoc?.id
-  let flag: boolean = operation === 'create' ? !trusted : Boolean(originalDoc?.ownerProvisioned)
-  if (operation === 'update' && data.password && trusted) flag = false
+  const system = !actor || isSuperAdmin(actor)
+  const self = Boolean(actor && actor.id === originalDoc?.id)
+  const credentialChange =
+    Boolean(data.password) || (data.email !== undefined && data.email !== originalDoc?.email)
+  let flag: boolean = operation === 'create' ? !system : Boolean(originalDoc?.ownerProvisioned)
+  if (operation === 'update' && credentialChange && !system && !self) flag = true
+  if (operation === 'update' && data.password && system) flag = false
   if (flag && operation === 'update') {
     const before = tenantIdsOf(originalDoc?.tenants)
     const added = tenantIdsOf(data.tenants).filter((t) => !before.includes(t))
