@@ -1,0 +1,22 @@
+{
+  "name": "@bykus/registry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Kurulu tema ve eklentiler. src/generated.ts ve bağımlılıklar `pnpm registry` ile üretilir.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bykus/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -17,6 +17,12 @@
     }
   },
   "files": {
-    "includes": ["**", "!**/payload-types.ts", "!**/app/(payload)", "!.claude/skills/payload"]
+    "includes": [
+      "**",
+      "!**/payload-types.ts",
+      "!**/app/(payload)",
+      "!.claude/skills/payload",
+      "!packages/registry/src/generated.ts"
+    ]
   }
 }

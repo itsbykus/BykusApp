@@ -254,6 +254,22 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@26.6.12)(happy-dom@21.0.4)(vite@7.3.8(@types/node@26.6.12)(sass@1.77.4)(tsx@4.23.15))
 
+  packages/registry:
+    dependencies:
+      '@bykus/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.12)(happy-dom@21.0.4)(vite@7.3.8(@types/node@26.6.12)(sass@1.77.4)(tsx@4.23.15))
+
   packages/sdk:
     devDependencies:
       '@payloadcms/richtext-lexical':

@@ -5,7 +5,7 @@
 - **Aktif faz:** 2 — SDK + registry
 - **Son biten adım:** 2.2 çekirdek bloklar (`packages/sdk/src/blocks`)
 - **Sıradaki adım:** 2.3 `packages/registry` + üretim betiği
-- **Durum:** faz içinde
+- **Durum:** yarım: registry paketi + üretici hazır; platform bağlantısı `themes/base` iskeletinden sonra (2.4)
 
 ## Açık notlar / kararlar
 
