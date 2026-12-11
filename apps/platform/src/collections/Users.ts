@@ -42,6 +42,35 @@ const deleteAccess: Access = async ({ req }) => {
 
 const deny = (message: string) => new APIError(message, 403, undefined, true)
 
+const tenantIdsOf = (rows: unknown) =>
+  ((rows as { tenant?: unknown }[] | null | undefined) ?? []).map((r) => idOf(r.tenant))
+
+/**
+ * Owner'ın açtığı hesabın şifresini owner bilir. Hesap sahibi ya da süper yönetici şifreyi
+ * değiştirene kadar `ownerProvisioned` işaretli kalır ve hesap başka siteye eklenemez.
+ */
+const trackOwnerProvisioning: CollectionBeforeChangeHook = ({
+  data,
+  originalDoc,
+  operation,
+  req,
+}) => {
+  const actor = req.user
+  const trusted = !actor || isSuperAdmin(actor) || actor.id === originalDoc?.id
+  let flag: boolean = operation === 'create' ? !trusted : Boolean(originalDoc?.ownerProvisioned)
+  if (operation === 'update' && data.password && trusted) flag = false
+  if (flag && operation === 'update') {
+    const before = tenantIdsOf(originalDoc?.tenants)
+    const added = tenantIdsOf(data.tenants).filter((t) => !before.includes(t))
+    if (data.tenants !== undefined && added.length && isSuperAdmin(actor)) {
+      throw deny(
+        'Bu hesabı bir site sahibi oluşturdu ve şifresini biliyor. Başka siteye eklemeden önce yeni şifre belirleyin.',
+      )
+    }
+  }
+  return { ...data, ownerProvisioned: flag }
+}
+
 /** Owner yalnızca kendi sitelerine, yalnızca editör rolüyle atama yapar; kendi atamasını değiştiremez. */
 const guardTenantAssignments: CollectionBeforeChangeHook = ({
   data,
@@ -87,8 +116,16 @@ export const Users: CollectionConfig = {
     update: updateAccess,
     delete: deleteAccess,
   },
-  hooks: { beforeChange: [guardTenantAssignments] },
+  hooks: { beforeChange: [guardTenantAssignments, trackOwnerProvisioning] },
   fields: [
+    {
+      name: 'ownerProvisioned',
+      type: 'checkbox',
+      defaultValue: false,
+      // Yalnızca trackOwnerProvisioning yazar (istekteki değer her seferinde ezilir).
+      access: { read: superAdminField },
+      admin: { hidden: true },
+    },
     {
       name: 'name',
       label: 'Ad Soyad',

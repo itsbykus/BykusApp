@@ -50,5 +50,6 @@
   Dosyasız medya güncellemesinde `filename/filesize/mimeType/...` kayıtlı değerde sabit.
 - Faz 4.5: owner yalnızca kendi sitelerine, yalnızca editör ekler; yalnızca tümüyle kendi sitelerinde
   editör olan hesapları düzenler/siler (başka sitede rolü olan hesabı ele geçiremez). Davet e-postası
-  yok (e-posta adaptörü yok): owner ilk şifreyi belirler. Var olan e-postayla ekleme hatası, e-postanın
+  yok (e-posta adaptörü yok): owner ilk şifreyi belirler. Bu hesaplar `ownerProvisioned` işaretli:
+  hesap sahibi ya da superadmin şifreyi değiştirmeden başka siteye eklenemez. Var olan e-postayla ekleme hatası, e-postanın
   platformda kayıtlı olduğunu belli eder (düşük risk; davet akışıyla Faz 7/8'de).

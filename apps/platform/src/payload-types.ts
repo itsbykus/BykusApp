@@ -137,8 +137,9 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  ownerProvisioned?: boolean | null;
   name?: string | null;
-  roles: ('superadmin' | 'user')[];
+  roles?: ('superadmin' | 'user')[] | null;
   tenants?:
     | {
         tenant: number | Tenant;
@@ -400,6 +401,10 @@ export interface ContactBlock {
   email?: string | null;
   phone?: string | null;
   address?: string | null;
+  /**
+   * Mesajlar panelde "Gelen mesajlar" altında toplanır.
+   */
+  showForm?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'contact';
@@ -574,6 +579,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  ownerProvisioned?: T;
   name?: T;
   roles?: T;
   tenants?:
@@ -801,6 +807,7 @@ export interface ContactBlockSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   address?: T;
+  showForm?: T;
   id?: T;
   blockName?: T;
 }
