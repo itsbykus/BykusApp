@@ -311,6 +311,9 @@ importers:
       '@bykus/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@bykus/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       astro:
         specifier: 7.5.0
         version: 7.5.0(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1)

@@ -226,7 +226,11 @@ describe('sayfalar', () => {
       expect(url).toBe('https://api.cloudflare.com/client/v4/zones/zone/purge_cache')
       expect(JSON.parse(init.body as string).files.sort()).toEqual([
         'https://c.example.test/hakkimizda',
+        'https://c.example.test/llms.txt',
+        'https://c.example.test/sitemap.xml',
         'https://www.c.example.test/hakkimizda',
+        'https://www.c.example.test/llms.txt',
+        'https://www.c.example.test/sitemap.xml',
       ])
 
       fetch.mockClear()

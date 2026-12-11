@@ -15,6 +15,7 @@
     "@astrojs/node": "11.2.0",
     "@bykus/registry": "workspace:*",
     "@bykus/sdk": "workspace:*",
+    "@bykus/seo": "workspace:*",
     "astro": "7.5.0"
   },
   "devDependencies": {

@@ -4,7 +4,6 @@ import { type Link, type Media, type ThemeTokens, tokensToCss } from '@bykus/sdk
 type Props = {
   site: {
     name: string
-    description?: string | null
     logo?: Media | null
     menus?: { header: Link[]; footer: Link[] }
   }
@@ -12,11 +11,6 @@ type Props = {
   tokens: ThemeTokens
 }
 const { site, page, tokens } = Astro.props
-const title = !page
-  ? `Sayfa bulunamadı | ${site.name}`
-  : page.path === '/'
-    ? site.name
-    : `${page.title} | ${site.name}`
 const year = new Date().getFullYear()
 const header = site.menus?.header ?? []
 const footer = site.menus?.footer ?? []
@@ -28,8 +22,7 @@ const current = (url?: string | null) => (url === page?.path ? 'page' : undefine
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {site.description && <meta name="description" content={site.description} />}
+    <slot name="head" />
     <style set:html={tokensToCss(tokens)}></style>
   </head>
   <body>

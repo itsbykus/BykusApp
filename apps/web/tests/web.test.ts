@@ -5,7 +5,12 @@ import { returnPath } from '../src/lib/forms'
 import { absolutizeMedia, cacheHeaders, normalizePath } from '../src/lib/platform'
 import { blockComponent, layoutFor, themeFor } from '../src/lib/themes'
 import Route from '../src/pages/[...path].astro'
+import { GET as keyFile } from '../src/pages/[key].txt'
 import { POST as formPost } from '../src/pages/api/form'
+import { GET as llms } from '../src/pages/llms.txt'
+import { GET as og } from '../src/pages/og.png'
+import { GET as robots } from '../src/pages/robots.txt'
+import { GET as sitemap } from '../src/pages/sitemap.xml'
 
 const site = { name: 'Örnek Kafe', theme: 'base' }
 const media = { url: '/api/media/file/kafe.jpg', alt: 'Kafe', width: 800, height: 1000 }
@@ -73,7 +78,8 @@ describe('route', () => {
     expect(html).toContain('href="tel:+900000000000"')
     expect(html).toContain('src="http://localhost:3000/api/media/file/kafe.jpg"')
     expect(html).not.toContain('bilinmeyen-blok')
-    expect(html).not.toContain('<script')
+    // Çalıştırılabilir JS yok; yalnızca JSON-LD veri blokları.
+    expect(html).not.toMatch(/<script(?! type="application\/ld\+json")/)
   })
 
   it('logo, açıklama ve menüler layout içinde', async () => {
@@ -189,6 +195,115 @@ describe('iletişim formu', () => {
     expect(returnPath('/\\kotu.example')).toBe('/')
     expect(returnPath('https://kotu.example')).toBe('/')
     expect(returnPath(null)).toBe('/')
+  })
+})
+
+describe('SEO', () => {
+  const seoSite = {
+    ...site,
+    primaryHost: 'kafe.example.test',
+    business: { type: 'LocalBusiness', phone: '+90 000' },
+  }
+
+  it('canonical birincil alan adına, hreflang, OG ve JSON-LD', async () => {
+    stubPlatform(200, {
+      site: seoSite,
+      page: { ...page, seo: { description: 'Mahalle kahvecisi', type: 'page' } },
+    })
+    const html = await (await render('http://www.kafe.example.test/')).text()
+    expect(html).toContain('<title>Örnek Kafe</title>')
+    expect(html).toContain('<link rel="canonical" href="https://kafe.example.test/">')
+    expect(html).toContain('hreflang="x-default"')
+    expect(html).toContain(
+      '<meta property="og:image" content="https://kafe.example.test/og.png?p=%2F">',
+    )
+    expect(html).toContain('<meta name="description" content="Mahalle kahvecisi">')
+    expect(html).toContain('"@type":"LocalBusiness"')
+    expect(html).toContain('"@type":"FAQPage"')
+    expect(html).toContain('index, follow')
+  })
+
+  it('içerik haritası ve makale; önizleme ve 404 indekslenmez', async () => {
+    stubPlatform(200, {
+      site: seoSite,
+      page: {
+        ...page,
+        path: '/blog/yazi',
+        title: 'Yazı',
+        seo: { type: 'article', title: 'Özel başlık' },
+        breadcrumbs: [
+          { name: 'Ana sayfa', path: '/' },
+          { name: 'Yazı', path: '/blog/yazi' },
+        ],
+      },
+    })
+    const html = await (await render('http://kafe.example.test/blog/yazi')).text()
+    expect(html).toContain('<title>Özel başlık</title>')
+    expect(html).toContain('"@type":"BreadcrumbList"')
+    expect(html).toContain('"@type":"Article"')
+
+    stubPlatform(200, { site: seoSite, page: { ...page, draft: true } })
+    const prev = await (await render('http://kafe.example.test/?preview=a.b.c')).text()
+    expect(prev).toContain('noindex')
+    expect(prev).not.toContain('rel="canonical"')
+
+    stubPlatform(404, { site: seoSite, page: null })
+    expect(await (await render('http://kafe.example.test/yok')).text()).toContain('noindex')
+  })
+
+  it('panel yönlendirmesi', async () => {
+    stubPlatform(200, { site, page: null, redirect: { to: '/yeni', status: 301 } })
+    const res = await render('http://kafe.example.test/eski')
+    expect(res.status).toBe(301)
+    expect(res.headers.get('location')).toBe('/yeni')
+    expect(res.headers.get('cache-control')).toContain('s-maxage')
+  })
+
+  const index = {
+    site: {
+      name: 'Kafe',
+      description: 'Mahalle kahvecisi',
+      primaryHost: 'kafe.example.test',
+      indexNowKey: 'a'.repeat(32),
+    },
+    pages: [{ path: '/', title: 'Ana', updatedAt: '2026-12-11T00:00:00.000Z' }],
+  }
+  // biome-ignore lint/suspicious/noExplicitAny: testte yalnızca url ve params kullanılıyor
+  const ctx = (path: string, params = {}) =>
+    ({ url: new URL(`http://www.kafe.example.test${path}`), params }) as any
+
+  it('sitemap, robots, llms.txt birincil alan adıyla', async () => {
+    const fetch = stubPlatform(200, index)
+    const xml = await (await sitemap(ctx('/sitemap.xml'))).text()
+    expect(new URL(fetch.mock.calls[0][0]).pathname).toBe('/api/site-index')
+    expect(xml).toContain('<loc>https://kafe.example.test/</loc>')
+    expect(await (await robots(ctx('/robots.txt'))).text()).toContain(
+      'Sitemap: https://kafe.example.test/sitemap.xml',
+    )
+    const l = await llms(ctx('/llms.txt'))
+    expect(l.headers.get('cache-control')).toContain('s-maxage')
+    expect(await l.text()).toContain('- [Ana](https://kafe.example.test/)')
+  })
+
+  it('IndexNow anahtar dosyası yalnızca doğru anahtarla', async () => {
+    stubPlatform(200, index)
+    expect(await (await keyFile(ctx('/x.txt', { key: 'a'.repeat(32) }))).text()).toBe(
+      'a'.repeat(32),
+    )
+    expect((await keyFile(ctx('/x.txt', { key: 'b'.repeat(32) }))).status).toBe(404)
+    expect((await keyFile(ctx('/x.txt', { key: 'kisa' }))).status).toBe(404)
+  })
+
+  it('OG görseli platformdan Host ile alınır', async () => {
+    const fetch = vi.fn(
+      async (_url: string) => new Response(new Uint8Array([1, 2]), { status: 200 }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const res = await og(ctx('/og.png?p=%2Fhakkimizda%2F'))
+    expect(res.headers.get('content-type')).toBe('image/png')
+    const called = new URL(fetch.mock.calls[0][0])
+    expect(called.searchParams.get('host')).toBe('www.kafe.example.test')
+    expect(called.searchParams.get('path')).toBe('/hakkimizda')
   })
 })
 

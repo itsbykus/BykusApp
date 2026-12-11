@@ -94,8 +94,10 @@ export const Pages: CollectionConfig = {
         // Yalnızca yayındaki içerik önbellekte: yayınlama, geri çekme ve yol değişimi.
         if (doc._status !== 'published' && previousDoc?._status !== 'published') return
         const paths = new Set([doc.path, previousDoc?.path].filter(Boolean) as string[])
+        // Sayfa listesi değişir: site dosyaları da tazelensin (IndexNow'a yalnızca sayfalar gider).
+        const files = ['/sitemap.xml', '/llms.txt']
         return Promise.all([
-          purgePageCache(req, idOf(doc.tenant), [...paths]),
+          purgePageCache(req, idOf(doc.tenant), [...paths, ...files]),
           notifyIndexNow(req, idOf(doc.tenant), [...paths]),
         ]).then(() => doc)
       },

@@ -1,0 +1,86 @@
+---
+// Tema bağımsız <head> içeriği: başlık, meta, canonical, hreflang, OG, JSON-LD.
+// Temanın Layout'u bunu <slot name="head" /> ile basar.
+import {
+  article,
+  breadcrumbs,
+  buildMeta,
+  faqPage,
+  jsonLdString,
+  organization,
+  website,
+} from '@bykus/seo'
+import type { PageData, Site } from '../lib/platform'
+
+type Props = { site: Site; page: PageData | null; origin: string; preview: boolean }
+const { site, page, origin, preview } = Astro.props
+
+const path = page?.path ?? Astro.url.pathname
+// Paylaşım görseli: sayfanınki → sitenin varsayılanı → otomatik üretilen.
+const image = page?.seo?.image ??
+  site.ogImage ?? {
+    url: `/og.png?p=${encodeURIComponent(path)}`,
+    width: 1200,
+    height: 630,
+    alt: page?.title ?? site.name,
+  }
+const meta = buildMeta({
+  siteName: site.name,
+  origin,
+  path,
+  pageTitle: page ? page.title : 'Sayfa bulunamadı',
+  metaTitle: page?.seo?.title,
+  description: page?.seo?.description ?? (path === '/' ? site.description : null),
+  image: page ? image : null,
+  // 404, taslak önizleme ve noindex işaretli sayfalar indekslenmez.
+  noindex: !page || preview || page.seo?.noindex,
+  type: page?.seo?.type === 'article' ? 'article' : 'website',
+  publishedAt: page?.createdAt,
+  modifiedAt: page?.updatedAt,
+})
+
+const ld: unknown[] = []
+if (page) {
+  if (page.path === '/') {
+    ld.push(website(site.name, origin, site.description))
+    ld.push(organization(site.name, origin, site.business, site.logo?.url))
+  } else if (page.breadcrumbs && page.breadcrumbs.length > 1) {
+    ld.push(breadcrumbs(origin, page.breadcrumbs))
+  }
+  const faq = page.layout.flatMap((b) =>
+    b.blockType === 'faq' && Array.isArray(b.items)
+      ? (b.items as { question: string; answer: string }[])
+      : [],
+  )
+  if (faq.length) ld.push(faqPage(faq))
+  if (page.seo?.type === 'article') {
+    ld.push(
+      article({
+        headline: page.seo?.title || page.title,
+        url: meta.canonical,
+        description: meta.description,
+        image: meta.tags.find((t) => t.property === 'og:image')?.content,
+        publishedAt: page.createdAt,
+        modifiedAt: page.updatedAt,
+        publisher: site.name,
+      }),
+    )
+  }
+}
+---
+
+<title>{meta.title}</title>
+{meta.description && <meta name="description" content={meta.description} />}
+<meta name="robots" content={meta.robots} />
+{
+  page && !preview && (
+    <>
+      <link rel="canonical" href={meta.canonical} />
+      {meta.alternates.map((a) => (
+        <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+      ))}
+    </>
+  )
+}
+{meta.tags.map((t) => <meta property={t.property} name={t.name} content={t.content} />)}
+{ld.map((data) => <script is:inline type="application/ld+json" set:html={jsonLdString(data)} />)}

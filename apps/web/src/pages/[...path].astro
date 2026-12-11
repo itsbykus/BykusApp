@@ -1,7 +1,8 @@
 ---
 // Tüm müşteri sayfaları: Host → site, yol → sayfa, tema → layout + blok bileşenleri.
 import { PLATFORM_URL } from 'astro:env/server'
-import { cacheHeaders, fetchRender, normalizePath } from '../lib/platform'
+import SeoHead from '../components/SeoHead.astro'
+import { cacheHeaders, fetchRender, normalizePath, siteOrigin } from '../lib/platform'
 import { blockComponent, layoutFor, themeFor } from '../lib/themes'
 
 const path = normalizePath(Astro.url.pathname)
@@ -10,7 +11,15 @@ if (path !== Astro.url.pathname) {
 }
 
 const preview = Astro.url.searchParams.get('preview') ?? undefined
-const { site, page } = await fetchRender(PLATFORM_URL, Astro.url.hostname, path, preview)
+const { site, page, redirect } = await fetchRender(PLATFORM_URL, Astro.url.hostname, path, preview)
+
+// Panelden tanımlı yönlendirme (sayfa yoksa). CDN'de önbelleklenir, değişince temizlenir.
+if (redirect) {
+  return new Response(null, {
+    status: redirect.status === 302 ? 302 : 301,
+    headers: { ...cacheHeaders(200, false), Location: redirect.to },
+  })
+}
 
 const status = page ? 200 : 404
 for (const [name, value] of Object.entries(cacheHeaders(status, Boolean(preview)))) {
@@ -39,6 +48,13 @@ const platformOrigin = new URL(PLATFORM_URL).origin
 ---
 
 <Layout site={site} page={page} tokens={theme.tokens}>
+  <SeoHead
+    slot="head"
+    site={site}
+    page={page}
+    origin={siteOrigin(site.primaryHost, Astro.url)}
+    preview={Boolean(preview)}
+  />
   {
     page ? (
       blocks.map(({ Component, block }) => <Component block={block} site={site} />)

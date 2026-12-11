@@ -1,4 +1,5 @@
 import type { BlockData, Link, Media } from '@bykus/sdk'
+import type { Business } from '@bykus/seo'
 
 export type Site = {
   name: string
@@ -6,17 +7,35 @@ export type Site = {
   description?: string | null
   logo?: Media | null
   menus?: { header: Link[]; footer: Link[] }
+  /** Birincil alan adı: canonical, sitemap ve JSON-LD adresleri buna göre. */
+  primaryHost?: string
+  ogImage?: Media | null
+  business?: Business | null
+  indexNowKey?: string | null
 }
 
 export type PageData = {
   title: string
   path: string
+  createdAt?: string
   updatedAt: string
   draft: boolean
   layout: BlockData[]
+  seo?: {
+    title?: string | null
+    description?: string | null
+    image?: Media | null
+    type?: 'page' | 'article'
+    noindex?: boolean
+  }
+  breadcrumbs?: { name: string; path: string }[]
 }
 
-export type RenderResult = { site: Site | null; page: PageData | null }
+export type RenderResult = {
+  site: Site | null
+  page: PageData | null
+  redirect?: { to: string; status: number } | null
+}
 
 /** Göreli medya adreslerini (/api/media/...) platform adresiyle tamamlar. */
 export const absolutizeMedia = <T>(value: T, base: string): T => {
@@ -53,8 +72,46 @@ export const fetchRender = async (
   return {
     site: body.site ? absolutizeMedia(body.site, platformUrl) : null,
     page: body.page ? absolutizeMedia(body.page, platformUrl) : null,
+    redirect: body.redirect ?? null,
   }
 }
+
+export type SiteIndex = {
+  site: {
+    name: string
+    description?: string | null
+    primaryHost: string
+    indexNowKey?: string | null
+  }
+  pages: { path: string; title: string; description?: string | null; updatedAt?: string | null }[]
+}
+
+/** Sitemap/llms.txt için yayındaki sayfalar; site yoksa null. */
+export const fetchSiteIndex = async (platformUrl: string, host: string) => {
+  const res = await fetch(`${platformUrl}/api/site-index?${new URLSearchParams({ host })}`, {
+    signal: AbortSignal.timeout(5_000),
+  })
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`Platform site-index ${res.status}`)
+  return (await res.json()) as SiteIndex
+}
+
+/**
+ * Sitenin kanonik kökeni: birincil alan adı, https. Yerelde (*.localhost) istek şeması ve portu.
+ */
+export const siteOrigin = (primaryHost: string | undefined, url: URL) => {
+  const host = primaryHost || url.hostname
+  return host.endsWith('.localhost') || host === 'localhost'
+    ? `${url.protocol}//${host}${url.port ? `:${url.port}` : ''}`
+    : `https://${host}`
+}
+
+/** Site dosyaları (sitemap, robots, llms.txt): CDN'de önbelleklenir; yayınlanınca temizlenir. */
+export const textHeaders = (type: string) => ({
+  'Content-Type': `${type}; charset=utf-8`,
+  'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+  'X-Content-Type-Options': 'nosniff',
+})
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
