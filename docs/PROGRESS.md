@@ -2,10 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 2 — SDK + registry (başlamadı, "devam" onayı bekleniyor)
-- **Son biten adım:** Faz 1 tamam (2026-12-11): panel çalışıyor, 14 izolasyon testi CI'da yeşil
-- **Sıradaki adım:** 2.1 `packages/sdk`: defineTheme / definePlugin / blok sözleşmesi
-- **Durum:** faz sonu — kullanıcı onayı bekleniyor
+- **Aktif faz:** 2 — SDK + registry
+- **Son biten adım:** 2.2 çekirdek bloklar (`packages/sdk/src/blocks`)
+- **Sıradaki adım:** 2.3 `packages/registry` + üretim betiği
+- **Durum:** faz içinde
 
 ## Açık notlar / kararlar
 

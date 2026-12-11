@@ -22,8 +22,8 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 2 — SDK + registry
 
-- [ ] 2.1 `packages/sdk`: defineTheme / definePlugin / blok sözleşmesi
-- [ ] 2.2 Çekirdek blok kütüphanesi (hero, özellikler, galeri, SSS, iletişim, CTA, metin, fiyat)
+- [x] 2.1 `packages/sdk`: defineTheme / definePlugin / blok sözleşmesi
+- [x] 2.2 Çekirdek blok kütüphanesi (hero, özellikler, galeri, SSS, iletişim, CTA, metin, fiyat)
 - [ ] 2.3 `packages/registry` + üretim betiği
 - [ ] 2.4 `pnpm new:theme` / `pnpm new:plugin` iskelet komutları
 - [ ] 2.5 `.claude/skills`: yeni-tema, yeni-eklenti; THEME-GUIDE.md, PLUGIN-GUIDE.md
