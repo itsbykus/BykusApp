@@ -21,3 +21,4 @@ Thumbs.db
 apps/platform/media/
 next-env.d.ts
 *.tsbuildinfo
+.playwright-mcp/

@@ -39,7 +39,7 @@ const hasImage = isMedia(block.image)
     max-width: 16ch;
   }
   .with-image .copy h1 {
-    max-width: 14ch;
+    max-width: 15ch;
   }
   .actions {
     display: flex;
@@ -51,7 +51,7 @@ const hasImage = isMedia(block.image)
     display: none;
   }
   /* Kemer: görselin üstü yarım daire. Temanın tek süsü. */
-  .arch {
+  .grid :global(.arch) {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
@@ -62,7 +62,7 @@ const hasImage = isMedia(block.image)
     .with-image .grid {
       grid-template-columns: 1fr;
     }
-    .arch {
+    .grid :global(.arch) {
       max-width: 26rem;
     }
   }

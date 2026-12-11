@@ -55,8 +55,38 @@ Her tema şu çekirdek blokları render etmelidir (`coreBlocks`, `packages/sdk/s
 
 Eklentiler ek blok getirebilir (`<eklenti-id>-...`); tema bunları da stillendirebilir.
 
-> Bileşen sözleşmesi (`components/<slug>.astro`, layout'lar, `preview.png`) Faz 3'te renderer ile
-> birlikte tanımlanır ve bu rehbere eklenir.
+## Bileşenler
+
+```
+themes/<id>/
+  schema.ts               defineTheme (tokenlar)
+  Layout.astro            sayfa iskeleti (isteğe bağlı)
+  components/<slug>.astro blok bileşeni (isteğe bağlı), ör. components/hero.astro
+  parts/*.astro           yardımcı bileşenler (components/ dışında tutun)
+```
+
+- Eksik olan her dosya için **temel tema** (`themes/base`) kullanılır. Yalnızca tokenlardan oluşan bir tema
+  da çalışır; değiştirmek istediğiniz blokları yazmanız yeterli.
+- Blok bileşeni props: `{ block, site }`. `block` tipleri `@bykus/sdk` içinde: `HeroBlockData`,
+  `TextBlockData` ... Görseller `isMedia()` ile kontrol edilir (silinmiş görsel `null` gelebilir).
+- `text` bloğunun `content.html` alanı platformda üretilmiş, temizlenmiş HTML'dir: `set:html` ile basılır.
+  Başka hiçbir alanı `set:html` ile basmayın.
+- Layout props: `{ site, page, tokens }`. `page` 404'te `null`. Tokenları `tokensToCss(tokens)` ile
+  `<style set:html>` içine yazın; `page.draft` ise taslak şeridi gösterin.
+- Bileşenler JS göndermez (Astro varsayılanı). İstemci betiği gerekiyorsa önce tartışın: hedef sayfa başı
+  JS ≈ 0.
+- Çocuk bileşene verilen `class` için stili `:global(.ad)` ile yazın (Astro stil kapsamı).
+
+## Yerelde görmek
+
+```sh
+pnpm --filter @bykus/platform db      # 1. terminal
+pnpm --filter @bykus/platform dev     # 2. terminal
+pnpm --filter @bykus/platform seed    # bir kez: demo site
+pnpm --filter @bykus/web dev          # 3. terminal → http://demo.localhost:4321
+```
+
+Demo sitenin temasını panelden (**Siteler → Lale Kahve → Tema**) değiştirerek yeni temayı görün.
 
 ## Paketlere açma
 

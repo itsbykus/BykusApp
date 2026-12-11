@@ -78,5 +78,9 @@ export const cacheHeaders = (status: number, preview: boolean): Record<string, s
   }
 }
 
-/** /hakkimizda/ → /hakkimizda; kök / kalır. */
-export const normalizePath = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
+/**
+ * /hakkimizda/ → /hakkimizda; kök / kalır. Ardışık eğik çizgiler teke iner: `//kotu.com/`
+ * yönlendirmesi `Location: //kotu.com` (başka siteye açık yönlendirme) olmasın.
+ */
+export const normalizePath = (pathname: string) =>
+  pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/'

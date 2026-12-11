@@ -2,10 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 3 — Renderer
-- **Son biten adım:** Faz 2 tamam (2026-12-11): sdk + 8 çekirdek blok, registry, iskelet komutları, rehberler
-- **Sıradaki adım:** 3.1 `apps/web`: Astro SSR, Host → kiracı çözümleme
-- **Durum:** yarım: apps/web + temel tema render ediyor (container testleri yeşil); sıradaki seed + tarayıcıda uçtan uca kontrol
+- **Aktif faz:** 4 — Müşteri paneli (başlamadı, "devam" onayı bekleniyor)
+- **Son biten adım:** Faz 3 tamam (2026-12-11): pages + /api/render, apps/web (Astro 7), önizleme, CDN purge, temel tema
+- **Sıradaki adım:** 4.1 Blok sayfa düzenleyici, sürümler/taslak
+- **Durum:** faz sonu — kullanıcı onayı bekleniyor
 
 ## Açık notlar / kararlar
 
@@ -22,6 +22,12 @@
   Panelde seçilebilir liste istenirse Faz 8'de özel admin bileşeni.
 - Faz 2: `pnpm registry --check` registry testinde de koşuyor; `themes/*` veya `plugins/*` değişince `pnpm registry`.
 - Faz 2: `transpilePackages` gerekmedi; Turbopack workspace TS paketlerini dev ve build'de derliyor (denendi).
-- Çekirdek bloklardaki `upload` alanları henüz kiracıya göre filtrelenmiyor; Faz 4 sayfa düzenleyicide
-  `filterOptions` ile kiracı medya kısıtı eklenmeli (A, B'nin medyasını seçememeli).
+- Faz 3: `imageField` kiracı `filterOptions`'ı aldı; A, B'nin görselini bloğa ekleyemez (testli).
 - Windows'ta platform testi sonunda ara sıra `EBUSY rmdir` uyarısı (geçici PG klasörü); çıkış kodu 0.
+- Faz 3: yerel demo: `pnpm --filter @bykus/platform seed` → http://demo.localhost:4321 (THEME-GUIDE "Yerelde görmek").
+- Faz 3: Cloudflare'de HTML'in önbelleklenmesi için Faz 9'da Cache Rule ("Eligible for cache") gerekir; purge
+  `CLOUDFLARE_ZONE_ID` + `CLOUDFLARE_API_TOKEN` ile. Tema deploy'unda tam purge da Faz 9'da.
+- Faz 3: önizleme bağlantısı `*.localhost` için `http://<host>:4321` (shortcut, Faz 9'da env'e taşı).
+- Faz 3: astro 7.5.0 ve @astrojs/node 11.2.0 taze sürüm; pnpm `minimumReleaseAgeExclude`'a ekledi.
+- Faz 3: görsel boyutları/AVIF-WebP (Media `imageSizes`) henüz yok; Faz 6 performans/Lighthouse ile.
+- Faz 3: sayfa içi çapa (#bolum) ve menüler yok; menüler Faz 4.2.

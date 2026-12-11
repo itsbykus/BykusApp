@@ -1,0 +1,200 @@
+// Yerel geliştirme için demo site: http://demo.localhost:4321
+// Kullanım: pnpm --filter @bykus/platform seed   (DB açık olmalı: pnpm --filter @bykus/platform db)
+// İçerik hayalidir; gerçek müşteri verisi eklemeyin (repo public).
+import { getPayload } from 'payload'
+import sharp from 'sharp'
+import config from '../src/payload.config'
+
+if (process.env.NODE_ENV === 'production') throw new Error('seed üretimde çalıştırılamaz')
+
+const payload = await getPayload({ config })
+
+const existing = await payload.find({ collection: 'tenants', where: { slug: { equals: 'demo' } } })
+if (existing.docs.length) {
+  payload.logger.info('Demo site zaten var: http://demo.localhost:4321')
+  process.exit(0)
+}
+
+const paragraph = (text: string) => ({
+  type: 'paragraph',
+  version: 1,
+  direction: 'ltr' as const,
+  format: '' as const,
+  indent: 0,
+  textFormat: 0,
+  children: [{ type: 'text', version: 1, text, format: 0, style: '', mode: 'normal', detail: 0 }],
+})
+const richText = (...texts: string[]) => ({
+  root: {
+    type: 'root',
+    version: 1,
+    direction: 'ltr' as const,
+    format: '' as const,
+    indent: 0,
+    children: texts.map(paragraph),
+  },
+})
+
+// Soyut, telifsiz demo görseli (SVG → JPEG).
+const picture = (hue: number) =>
+  sharp(
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500">
+      <rect width="1200" height="1500" fill="hsl(${hue} 35% 88%)"/>
+      <circle cx="820" cy="420" r="300" fill="hsl(${hue} 45% 62%)"/>
+      <rect x="140" y="760" width="760" height="560" rx="36" fill="hsl(${hue + 30} 40% 40%)"/>
+      <circle cx="360" cy="560" r="140" fill="hsl(${hue - 20} 55% 75%)"/>
+    </svg>`),
+  )
+    .jpeg({ quality: 82 })
+    .toBuffer()
+
+const plan = await payload.create({
+  collection: 'plans',
+  data: { name: 'Demo', slug: 'demo', themes: ['base'], plugins: [] },
+})
+const tenant = await payload.create({
+  collection: 'tenants',
+  data: { name: 'Lale Kahve', slug: 'demo', status: 'active', plan: plan.id, theme: 'base' },
+})
+await payload.create({
+  collection: 'domains',
+  data: { hostname: 'demo.localhost', tenant: tenant.id, primary: true },
+})
+
+const upload = async (name: string, alt: string, hue: number) => {
+  const data = await picture(hue)
+  return payload.create({
+    collection: 'media',
+    data: { alt, tenant: tenant.id },
+    file: { data, mimetype: 'image/jpeg', name, size: data.length },
+  })
+}
+const heroImage = await upload('demo-giris.jpg', 'Kahve dükkânının vitrini', 205)
+const g1 = await upload('demo-salon.jpg', 'Pencere kenarı masalar', 30)
+const g2 = await upload('demo-tezgah.jpg', 'Demleme tezgâhı', 160)
+const g3 = await upload('demo-bahce.jpg', 'Arka bahçe', 95)
+
+await payload.create({
+  collection: 'pages',
+  data: {
+    tenant: tenant.id,
+    title: 'Ana sayfa',
+    path: '/',
+    _status: 'published',
+    layout: [
+      {
+        blockType: 'hero',
+        heading: 'Sokağın köşesinde, her sabah taze kavrulmuş kahve',
+        intro:
+          'Çekirdeklerimizi haftada iki kez dükkânda kavuruyoruz. Oturup çalışmak ya da yolda bir fincan almak için uğrayın.',
+        image: heroImage.id,
+        primaryAction: { label: 'Hikâyemiz', url: '/hakkimizda' },
+        secondaryAction: { label: 'Bizi arayın', url: 'tel:+900000000000' },
+      },
+      {
+        blockType: 'features',
+        heading: 'Burada neler var',
+        intro: 'Küçük bir dükkân, birkaç iyi alışkanlık.',
+        items: [
+          { title: 'Dükkânda kavurma', text: 'Her salı ve cuma sabahı küçük partiler halinde.' },
+          { title: 'Sessiz köşe', text: 'Arka salonda priz ve sakin masa her zaman var.' },
+          { title: 'Çekirdek satışı', text: 'İstediğiniz demleme yöntemine göre öğütüyoruz.' },
+        ],
+      },
+      {
+        blockType: 'gallery',
+        heading: 'Dükkândan',
+        images: [
+          { image: g1.id, caption: 'Pencere kenarı' },
+          { image: g2.id, caption: 'Demleme tezgâhı' },
+          { image: g3.id, caption: 'Arka bahçe' },
+        ],
+      },
+      {
+        blockType: 'pricing',
+        heading: 'Fincan fiyatları',
+        intro: 'Bitki bazlı süt ücretsiz.',
+        plans: [
+          {
+            name: 'Filtre',
+            price: '85 TL',
+            period: 'fincan',
+            features: ['Günün çekirdeği', 'Bir dolum ücretsiz'],
+          },
+          {
+            name: 'Espresso bazlı',
+            price: '110 TL',
+            period: 'fincan',
+            features: ['Latte, flat white, cortado', 'Çift shot'],
+            highlighted: true,
+          },
+          {
+            name: 'Çekirdek',
+            price: '420 TL',
+            period: '250 g',
+            features: ['Taze kavrum', 'Öğütme dahil'],
+          },
+        ],
+      },
+      {
+        blockType: 'faq',
+        heading: 'Sık sorulanlar',
+        items: [
+          {
+            question: 'Kaçta açıksınız?',
+            answer: 'Hafta içi 07.30–20.00, hafta sonu 09.00–21.00.',
+          },
+          {
+            question: 'Laptopla çalışabilir miyim?',
+            answer: 'Evet. Arka salonda priz ve sessiz masa var.',
+          },
+          {
+            question: 'Evcil hayvan girebilir mi?',
+            answer: 'Bahçeye her zaman, içeriye tasmalı olarak.',
+          },
+        ],
+      },
+      {
+        blockType: 'cta',
+        heading: 'Toplu sipariş mi vereceksiniz?',
+        intro: 'Ofis ve etkinlikler için termos kahve hazırlıyoruz.',
+        action: { label: 'Bizi arayın', url: 'tel:+900000000000' },
+      },
+      {
+        blockType: 'contact',
+        heading: 'Uğrayın',
+        intro: 'Adres ve iletişim bilgileri örnektir.',
+        email: 'merhaba@example.test',
+        phone: '+90 000 000 00 00',
+        address: 'Örnek Mah. Deneme Sok. No: 1\nKadıköy / İstanbul',
+      },
+    ],
+  },
+})
+
+await payload.create({
+  collection: 'pages',
+  data: {
+    tenant: tenant.id,
+    title: 'Hakkımızda',
+    path: '/hakkimizda',
+    _status: 'published',
+    layout: [
+      {
+        blockType: 'hero',
+        heading: 'Hikâyemiz',
+        intro: 'Bir kavurma makinesi, bir sokak, yedi yıl.',
+      },
+      {
+        blockType: 'text',
+        content: richText(
+          'Lale Kahve, 2019’da iki arkadaşın küçük bir kavurma makinesiyle başladığı bir mahalle dükkânı.',
+          'Bugün de aynı makineyle, aynı sokakta, küçük partiler halinde kavuruyoruz.',
+        ),
+      },
+    ],
+  },
+})
+
+payload.logger.info('Demo site hazır: http://demo.localhost:4321')
+process.exit(0)

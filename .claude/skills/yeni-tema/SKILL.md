@@ -30,5 +30,6 @@ Rehber: [docs/THEME-GUIDE.md](../../../docs/THEME-GUIDE.md). Önce onu oku.
   tanımlanır; tema yalnızca görünüşü verir.
 - Müşteriye ait gerçek veri (logo URL'si, e-posta, alan adı) koyma: repo public.
 
-Astro bileşenleri (`components/<blok>.astro`) Faz 3'te renderer ile gelir; o zamana kadar tema yalnızca
-tokenlardan oluşur.
+Blok görünümünü değiştirmek için `components/<blok>.astro`, iskelet için `Layout.astro` yaz; yazmadıkların
+temel temadan gelir. Kurallar: THEME-GUIDE "Bileşenler". Sonucu `demo.localhost:4321` üzerinde, masaüstü ve
+375 px genişlikte gözle kontrol et.

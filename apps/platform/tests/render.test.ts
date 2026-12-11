@@ -1,5 +1,6 @@
 import { createLocalReq, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest'
+import { Pages } from '@/collections/Pages'
 import type { Media, Page, Tenant, User } from '@/payload-types'
 import { createPreviewToken, verifyPreviewToken } from '@/preview'
 import { allowedBlocks, renderEndpoint, richTextToHtml } from '@/render'
@@ -231,6 +232,18 @@ describe('sayfalar', () => {
       delete process.env.CLOUDFLARE_API_TOKEN
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('panel önizleme bağlantısı', () => {
+  it('birincil alan adına imzalı belirteçle gider', async () => {
+    const req = await createLocalReq({}, payload)
+    const preview = Pages.admin?.preview as (doc: object, o: object) => Promise<string>
+    const url = new URL(await preview({ id: home.id, tenant: tenantC.id, path: '/' }, { req }))
+    expect(url.origin).toBe('https://c.example.test')
+    expect(verifyPreviewToken(payload.secret, url.searchParams.get('preview') ?? '')).toBe(
+      String(home.id),
+    )
   })
 })
 

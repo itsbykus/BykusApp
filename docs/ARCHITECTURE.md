@@ -14,6 +14,10 @@ paketleridir; hangi müşteride hangisinin açık olduğu pakete (plan) göre be
 - Faz 2: eklenti koleksiyon/blok slug'ları `<eklenti-id>-` önekli; eklenti koleksiyonları otomatik
   kiracıya bağlı, erişim kuralı zorunlu, `auth` yasak.
 - Workspace paketleri derlenmeden TS kaynağı olarak tüketilir (`exports` → `.ts`); Turbopack/Vite derler.
+- Faz 3: renderer yalnızca `GET /api/render?host&path[&preview]` uç noktasını kullanır; `pages` ve
+  `domains` herkese açık değildir (alan adı listesi dökülemez). Rich text platformda HTML'e çevrilir.
+- Faz 3: taslak önizleme = platformun imzaladığı süreli belirteç (HMAC, 2 saat); web sırrı bilmez.
+- Faz 3: tema/eklenti bileşenleri `import.meta.glob` ile derlemede toplanır; eksik bileşen temel temadan.
 
 ## Yığın
 

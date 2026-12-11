@@ -105,6 +105,12 @@ describe('route', () => {
     expect(res.headers.get('location')).toBe('/hakkimizda?a=1')
   })
 
+  it('çift eğik çizgi başka siteye yönlendirmez', async () => {
+    stubPlatform(200, { site, page })
+    const res = await render('http://kafe.example.test//kotu.example/')
+    expect(res.headers.get('location')).toBe('/kotu.example')
+  })
+
   it('platform hatası önbelleğe girmez: istek başarısız olur', async () => {
     stubPlatform(500, {})
     await expect(render('http://kafe.example.test/')).rejects.toThrow(/Platform render 500/)
@@ -116,6 +122,8 @@ describe('yardımcılar', () => {
     expect(normalizePath('/')).toBe('/')
     expect(normalizePath('/a/')).toBe('/a')
     expect(normalizePath('/a//')).toBe('/a')
+    expect(normalizePath('//kotu.example/')).toBe('/kotu.example')
+    expect(normalizePath('/a//b')).toBe('/a/b')
   })
 
   it('404 kısa süre önbelleklenir', () => {

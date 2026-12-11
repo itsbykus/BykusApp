@@ -68,10 +68,17 @@ Platform, eklenti koleksiyonlarını **otomatik** olarak multi-tenant eklentisin
 alanı gelir, okuma/yazma kullanıcının sitesiyle sınırlanır. Erişim kurallarınız bunun üstüne uygulanır;
 kiracı filtresini kendiniz yazmanız gerekmez, ama kaldıramazsınız.
 
+## Blok bileşenleri
+
+Eklenti bloğunun görünümü `plugins/<id>/components/<blok-slug>.astro` dosyasıdır (ör.
+`plugins/blog/components/blog-latest.astro`). Tema aynı adla bir bileşen verirse temanınki kullanılır.
+Props ve kurallar tema bileşenleriyle aynı: [THEME-GUIDE.md](THEME-GUIDE.md#bileşenler).
+
+Paket eklentiye izin vermiyorsa bloğu renderer hiç almaz (`/api/render` ayıklar).
+
 ## Sonraki fazlarda
 
-Sözleşmeye ilgili fazda eklenecekler: Astro rotaları ve blok bileşenleri (Faz 3), paket kısıtının panelde
-uygulanması (Faz 4), MCP araçları (Faz 5). Şimdilik `collections` ve `blocks` desteklenir.
+Paket kısıtının panelde uygulanması (Faz 4), MCP araçları (Faz 5), eklentiye özel Astro rotaları.
 
 ## Kontrol
 

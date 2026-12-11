@@ -30,11 +30,11 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 3 — Renderer
 
-- [ ] 3.1 `apps/web`: Astro SSR, Host → kiracı çözümleme
-- [ ] 3.2 Tema yükleme + blok render + layout
-- [ ] 3.3 Taslak önizleme
-- [ ] 3.4 Önbellek başlıkları + yayında Cloudflare purge
-- [ ] 3.5 İlk şık tema: `themes/base`
+- [x] 3.1 `apps/web`: Astro SSR, Host → kiracı çözümleme
+- [x] 3.2 Tema yükleme + blok render + layout
+- [x] 3.3 Taslak önizleme
+- [x] 3.4 Önbellek başlıkları + yayında Cloudflare purge
+- [x] 3.5 İlk şık tema: `themes/base`
 
 ## Faz 4 — Müşteri paneli
 

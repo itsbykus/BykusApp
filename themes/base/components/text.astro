@@ -7,7 +7,9 @@ const { block } = Astro.props
 ---
 
 <section class="block text">
-  <div class="wrap prose" set:html={block.content?.html ?? ''} />
+  <div class="wrap">
+    <div class="prose" set:html={block.content?.html ?? ''} />
+  </div>
 </section>
 
 <style>

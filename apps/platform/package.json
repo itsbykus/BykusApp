@@ -12,7 +12,8 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "typecheck": "tsc --noEmit",
-    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run"
+    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts"
   },
   "dependencies": {
     "@bykus/registry": "workspace:*",
