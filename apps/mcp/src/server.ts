@@ -5,6 +5,7 @@ import type { markdownConverters } from '@bykus/platform/markdown'
 import type { Page, SiteSetting } from '@bykus/platform/payload-types'
 import { blockAllowed } from '@bykus/platform/plan'
 import { blocks, themes } from '@bykus/registry'
+import { auditPage } from '@bykus/seo'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { APIError, type Payload, ValidationError } from 'payload'
 import { z } from 'zod'
@@ -43,6 +44,17 @@ const blockSchema = z
   .describe('Blok: blockType + alanları')
 
 const menuItem = z.object({ label: z.string().min(1), url: z.string().min(1) })
+
+const seoSchema = z
+  .object({
+    title: z.string().max(70).nullable(),
+    description: z.string().max(200).nullable(),
+    image: z.number().int().nullable().describe('Paylaşım görseli (medya id)'),
+    type: z.enum(['page', 'article']),
+    noindex: z.boolean(),
+  })
+  .partial()
+  .describe('SEO: başlık (30–60), açıklama (70–160), paylaşım görseli, tür, noindex')
 
 export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown) => {
   const server = new McpServer({ name: 'bykus', version: '0.1.0' }, { instructions: INSTRUCTIONS })
@@ -110,6 +122,7 @@ export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown)
     path: p.path,
     status: p._status,
     updatedAt: p.updatedAt,
+    seo: p.seo ?? {},
     layout: toReadable((p.layout ?? []) as BlockRow[]),
   })
   const saveDraft = async (id: number, data: Partial<Pick<Page, 'title' | 'path' | 'layout'>>) =>
@@ -214,6 +227,32 @@ export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown)
     )
 
     tool(
+      'seo_audit',
+      'Sayfanın SEO denetimi: başlık/açıklama uzunluğu, H1, içerik miktarı, alt metin, yinelenen başlık.',
+      { id: z.number().int() },
+      async ({ id }) => {
+        const page = await loadPage(id)
+        const others = await payload.find({
+          collection: 'pages',
+          where: { and: [ofTenant, { id: { not_equals: id } }] },
+          select: { title: true },
+          depth: 0,
+          pagination: false,
+          ...as,
+        })
+        return auditPage({
+          siteName: ctx.tenant.name,
+          path: page.path,
+          title: page.title,
+          seo: page.seo,
+          layout: page.layout as BlockRow[],
+          otherTitles: others.docs.map((d) => d.title),
+        })
+      },
+      { readOnlyHint: true },
+    )
+
+    tool(
       'get_settings',
       'Site ayarları: açıklama, tema, logo, üst ve alt menü.',
       {},
@@ -277,8 +316,9 @@ export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown)
         title: z.string().min(1),
         path: z.string().min(1),
         layout: z.array(blockSchema).optional(),
+        seo: seoSchema.optional(),
       },
-      async ({ title, path, layout }) =>
+      async ({ title, path, layout, seo }) =>
         pageView(
           await payload.create({
             collection: 'pages',
@@ -287,6 +327,7 @@ export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown)
               title,
               path,
               layout: toStored((layout ?? []) as BlockRow[]) as Page['layout'],
+              seo,
               _status: 'draft',
             },
             draft: true,
@@ -298,7 +339,7 @@ export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown)
 
     tool(
       'update_page',
-      'Sayfanın başlığını, yolunu ya da tüm blok listesini taslak olarak günceller.',
+      'Sayfanın başlığını, yolunu, SEO alanlarını ya da tüm blok listesini taslak olarak günceller.',
       {
         id: z.number().int(),
         title: z.string().min(1).optional(),
@@ -307,10 +348,12 @@ export const createMcpServer = (payload: Payload, ctx: KeyContext, md: Markdown)
           .array(blockSchema)
           .optional()
           .describe('Verilirse tüm blok listesinin yerine geçer'),
+        seo: seoSchema.optional().describe('Verilen SEO alanları değişir, diğerleri korunur'),
       },
-      async ({ id, title, path, layout }) => {
-        await loadPage(id)
+      async ({ id, title, path, layout, seo }) => {
+        const current = await loadPage(id)
         return saveDraft(id, {
+          ...(seo && { seo: { ...current.seo, ...seo } }),
           ...(title !== undefined && { title }),
           ...(path !== undefined && { path }),
           ...(layout && { layout: toStored(layout as BlockRow[]) as Page['layout'] }),

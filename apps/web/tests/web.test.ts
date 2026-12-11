@@ -1,4 +1,5 @@
 import { coreBlocks } from '@bykus/sdk'
+import type { APIContext } from 'astro'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { returnPath } from '../src/lib/forms'
@@ -268,9 +269,9 @@ describe('SEO', () => {
     },
     pages: [{ path: '/', title: 'Ana', updatedAt: '2026-12-11T00:00:00.000Z' }],
   }
-  // biome-ignore lint/suspicious/noExplicitAny: testte yalnızca url ve params kullanılıyor
+  // Uç noktalar yalnızca url ve params kullanır.
   const ctx = (path: string, params = {}) =>
-    ({ url: new URL(`http://www.kafe.example.test${path}`), params }) as any
+    ({ url: new URL(`http://www.kafe.example.test${path}`), params }) as unknown as APIContext
 
   it('sitemap, robots, llms.txt birincil alan adıyla', async () => {
     const fetch = stubPlatform(200, index)

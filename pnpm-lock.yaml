@@ -195,6 +195,9 @@ importers:
       '@bykus/registry':
         specifier: workspace:*
         version: link:../../packages/registry
+      '@bykus/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)

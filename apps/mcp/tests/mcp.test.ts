@@ -170,7 +170,14 @@ describe('araçlar', () => {
     const read = await connect((await issueKey(ownerM, tenantM, ['content:read'])).key)
     const names = (await read.listTools()).tools.map((t) => t.name)
     expect(names).toEqual(
-      expect.arrayContaining(['site_info', 'list_pages', 'get_page', 'list_blocks', 'list_themes']),
+      expect.arrayContaining([
+        'site_info',
+        'list_pages',
+        'get_page',
+        'list_blocks',
+        'list_themes',
+        'seo_audit',
+      ]),
     )
     expect(names).not.toContain('create_page')
     expect(names).not.toContain('publish_page')
@@ -254,6 +261,16 @@ describe('araçlar', () => {
     expect(updated.layout[0].heading).toBe('Biz buyuz')
     const removed = (await call(c, 'remove_block', { pageId: created.id, blockId: heroId })).data
     expect(removed.layout).toHaveLength(2)
+
+    const seo = (
+      await call(c, 'update_page', {
+        id: created.id,
+        seo: { description: 'Biz kimiz, ne yapıyoruz.', type: 'article' },
+      })
+    ).data.seo
+    expect(seo).toMatchObject({ description: 'Biz kimiz, ne yapıyoruz.', type: 'article' })
+    const audit = (await call(c, 'seo_audit', { id: created.id })).data as { message: string }[]
+    expect(audit.some((i) => /Açıklama kısa/.test(i.message))).toBe(true)
 
     expect((await call(c, 'publish_page', { id: created.id })).data.status).toBe('published')
     const live = (await published()).docs[0]

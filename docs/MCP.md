@@ -15,7 +15,7 @@ Anahtarı yalnızca kendi kullanıcısı üretebilir; site sahibi sitedeki anaht
 
 | Kapsam            | Araçlar                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------- |
-| `content:read`    | site_info, list_pages, get_page, get_settings, list_media, list_themes, list_blocks |
+| `content:read`    | site_info, list_pages, get_page, get_settings, list_media, list_themes, list_blocks, seo_audit |
 | `content:write`   | create_page, update_page, add_block, update_block, remove_block (hep taslak)        |
 | `content:publish` | publish_page, unpublish_page, delete_page                                           |
 | `settings:write`  | update_settings, update_menus                                                       |
