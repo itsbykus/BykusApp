@@ -12,12 +12,14 @@ import sharp from 'sharp'
 import { isSuperAdmin, superAdminField } from './access'
 import { AuditLogs, withAudit } from './collections/AuditLogs'
 import { Domains } from './collections/Domains'
+import { FormSubmissions } from './collections/FormSubmissions'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Plans } from './collections/Plans'
 import { SiteSettings } from './collections/SiteSettings'
 import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
+import { formSubmitEndpoint } from './forms'
 import { renderEndpoint } from './render'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -33,10 +35,23 @@ const plugins: Plugin[] = [
       media: {},
       pages: {},
       'site-settings': { isGlobal: true },
+      'form-submissions': {},
       // Eklenti koleksiyonları her zaman kiracıya bağlı.
       ...Object.fromEntries(pluginCollections.map((c) => [c.slug, {}])),
     },
     userHasAccessToAllTenants: (user) => isSuperAdmin(user),
+    // Kayıt oluşturulduktan sonra başka siteye taşınamaz (birden çok sitede rolü olan kullanıcı dahil).
+    // Alan erişimi yerine hook: sürüm geri yükleme alanı tam gönderir, reddedilen alan onu bozardı.
+    tenantField: {
+      hooks: {
+        beforeValidate: [
+          ({ value, originalDoc, operation, req }) =>
+            operation === 'update' && originalDoc && !isSuperAdmin(req.user)
+              ? originalDoc.tenant
+              : value,
+        ],
+      },
+    },
     tenantsArrayField: {
       includeDefaultField: true,
       // Kullanıcının hangi siteye eklendiğini sadece süper yönetici değiştirir.
@@ -105,11 +120,12 @@ export default buildConfig({
     Plans,
     Pages,
     SiteSettings,
+    FormSubmissions,
     Media,
     AuditLogs,
     ...pluginCollections,
   ]),
-  endpoints: [renderEndpoint],
+  endpoints: [renderEndpoint, formSubmitEndpoint],
   editor: lexicalEditor(),
   secret,
   // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.

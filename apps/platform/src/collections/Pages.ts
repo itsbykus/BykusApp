@@ -11,6 +11,8 @@ const validatePath: TextFieldSingleValidation = async (value, { data, id, req })
   if (!value || !PATH.test(value)) {
     return 'Yol / ile başlamalı; küçük harf, rakam ve tire (ör. /hakkimizda).'
   }
+  // /api/* sitenin kendi uç noktaları (ör. /api/form).
+  if (value === '/api' || value.startsWith('/api/')) return 'Yol /api ile başlayamaz.'
   const tenant = idOf((data as { tenant?: unknown }).tenant)
   if (!tenant) return true // kiracı alanı kendi doğrulamasıyla reddeder
   const dup = await req.payload.find({

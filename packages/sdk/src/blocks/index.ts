@@ -86,6 +86,13 @@ export const contact = defineBlock({
     { name: 'email', label: 'E-posta', type: 'email' },
     { name: 'phone', label: 'Telefon', type: 'text' },
     { name: 'address', label: 'Adres', type: 'textarea' },
+    {
+      name: 'showForm',
+      label: 'İletişim formu göster',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Mesajlar panelde "Gelen mesajlar" altında toplanır.' },
+    },
   ],
 })
 

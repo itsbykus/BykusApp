@@ -20,8 +20,11 @@ export const superAdminOnly: Access = ({ req }) => isSuperAdmin(req.user)
 
 export const superAdminField: FieldAccess = ({ req }) => isSuperAdmin(req.user)
 
-/** Alan yalnızca belgenin sitesinin sahibi (ya da süper yönetici) tarafından yazılır. */
+/**
+ * Alan yalnızca belgenin sitesinin sahibi (ya da süper yönetici) tarafından yazılır. Güncellemede
+ * kayıtlı belgenin sitesi esas alınır: istekteki `tenant` başka bir siteyi gösterebilir.
+ */
 export const tenantOwnerField: FieldAccess = ({ req, doc, data }) =>
-  isTenantOwner(req.user, data?.tenant ?? doc?.tenant)
+  isTenantOwner(req.user, doc ? doc.tenant : data?.tenant)
 
 export const authenticated: Access = ({ req }) => Boolean(req.user)

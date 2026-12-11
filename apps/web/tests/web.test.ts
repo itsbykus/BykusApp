@@ -1,9 +1,11 @@
 import { coreBlocks } from '@bykus/sdk'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { returnPath } from '../src/lib/forms'
 import { absolutizeMedia, cacheHeaders, normalizePath } from '../src/lib/platform'
 import { blockComponent, layoutFor, themeFor } from '../src/lib/themes'
 import Route from '../src/pages/[...path].astro'
+import { POST as formPost } from '../src/pages/api/form'
 
 const site = { name: 'Örnek Kafe', theme: 'base' }
 const media = { url: '/api/media/file/kafe.jpg', alt: 'Kafe', width: 800, height: 1000 }
@@ -143,6 +145,50 @@ describe('route', () => {
   it('platform hatası önbelleğe girmez: istek başarısız olur', async () => {
     stubPlatform(500, {})
     await expect(render('http://kafe.example.test/')).rejects.toThrow(/Platform render 500/)
+  })
+})
+
+describe('iletişim formu', () => {
+  const post = (fields: Record<string, string>) => {
+    const url = new URL('http://kafe.example.test/api/form')
+    const request = new Request(url, { method: 'POST', body: new URLSearchParams(fields) })
+    // biome-ignore lint/suspicious/noExplicitAny: testte yalnızca request ve url kullanılıyor
+    return formPost({ request, url } as any)
+  }
+
+  it('iletişim bloğu JS gerektirmeyen formu çizer; sonuç mesajı gösterilir', async () => {
+    stubPlatform(200, { site, page })
+    const html = await (await render('http://kafe.example.test/?form=ok')).text()
+    expect(html).toContain('action="/api/form"')
+    expect(html).toContain('name="website"')
+    expect(html).toContain('Mesajınız alındı')
+  })
+
+  it('formu platforma Host ile iletir ve sayfaya 303 döner', async () => {
+    const fetch = stubPlatform(201, { ok: true })
+    const res = await post({
+      path: '/hakkimizda',
+      name: 'Ayşe',
+      email: 'a@example.test',
+      message: 'Merhaba',
+      host: 'baska.example.test',
+    })
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe('/hakkimizda?form=ok#iletisim')
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('http://localhost:3000/api/forms/submit')
+    const body = JSON.parse(init.body as string)
+    expect(body).toMatchObject({ host: 'kafe.example.test', path: '/hakkimizda', name: 'Ayşe' })
+  })
+
+  it('platform reddederse hata, dönüş yolu başka siteye çıkmaz', async () => {
+    stubPlatform(400, {})
+    const res = await post({ path: '//kotu.example', name: '' })
+    expect(res.headers.get('location')).toBe('/?form=hata#iletisim')
+    expect(returnPath('//kotu-example')).toBe('/kotu-example')
+    expect(returnPath('/\\kotu.example')).toBe('/')
+    expect(returnPath('https://kotu.example')).toBe('/')
+    expect(returnPath(null)).toBe('/')
   })
 })
 

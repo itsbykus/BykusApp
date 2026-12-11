@@ -41,7 +41,23 @@ export const richTextToHtml = (value: unknown): unknown => {
 export const normalizeHost = (host: string | null) =>
   (host ?? '').trim().toLowerCase().replace(/\.$/, '')
 
-const json = (status: number, body: unknown) =>
+/** Alan adına bağlı, aktif site (plan dolu); yoksa null. */
+export const activeTenantByHost = async (req: PayloadRequest, host: string) => {
+  const domain = (
+    await req.payload.find({
+      collection: 'domains',
+      where: { hostname: { equals: host } },
+      depth: 2,
+      limit: 1,
+      overrideAccess: true,
+      req,
+    })
+  ).docs[0]
+  const tenant = domain?.tenant as Tenant | undefined
+  return tenant && typeof tenant === 'object' && tenant.status === 'active' ? tenant : null
+}
+
+export const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
 type MenuRow = { label: string; url: string }
@@ -115,20 +131,8 @@ export const renderEndpoint: Endpoint = {
     const preview = params.get('preview') ?? ''
     if (!host) return json(400, { error: 'host gerekli' })
 
-    const domain = (
-      await req.payload.find({
-        collection: 'domains',
-        where: { hostname: { equals: host } },
-        depth: 2,
-        limit: 1,
-        overrideAccess: true,
-        req,
-      })
-    ).docs[0]
-    const tenant = domain?.tenant as Tenant | undefined
-    if (!tenant || typeof tenant !== 'object' || tenant.status !== 'active') {
-      return json(404, { error: 'Site bulunamadı' })
-    }
+    const tenant = await activeTenantByHost(req, host)
+    if (!tenant) return json(404, { error: 'Site bulunamadı' })
 
     const site = await siteInfo(req, tenant)
     const page: Page | null = await findPage(req, tenant, path, preview)

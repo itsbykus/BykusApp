@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 4 — Müşteri paneli
-- **Son biten adım:** 4.2 site ayarları (kiracı başına tek kayıt: logo, açıklama, tema, üst/alt menü)
-- **Sıradaki adım:** 4.3 Formlar + gelen mesajlar
+- **Son biten adım:** 4.3 iletişim formu (web `/api/form` → platform `/api/forms/submit`) + Gelen mesajlar
+- **Sıradaki adım:** 4.4 Paket kısıtlarının panel + API'de uygulanması
 - **Durum:** faz ortası
 
 ## Açık notlar / kararlar
@@ -37,3 +37,8 @@
 - Faz 4.2: tema `tenants.theme`'den `site-settings.theme`'e taşındı (owner seçer, editör değiştiremez).
   Menüler tek seviye (alt menü yok); gerekirse sonra. Canlıya almadan önce yerel DB'de `tenants.theme`
   kolonu kalabilir: yerel DB'yi sıfırlamak yeterli.
+- Faz 4.2 güvenlik: kiracı alanı oluşturulduktan sonra yalnızca superadmin tarafından değişir
+  (`tenantField.hooks.beforeValidate`); alan yetkisi kayıtlı belgenin sitesinden okunur.
+- Faz 4.3: form = sabit iletişim formu (ad, e-posta, telefon, mesaj) + bal küpü. Yok: hız sınırı ve
+  Turnstile (Faz 7.3), yeni mesajda e-posta bildirimi (e-posta adaptörü yok), KVKK onay kutusu/metni,
+  özel form oluşturucu (Faz 10 "Gelişmiş form"). Sayfa yolu `/api` ile başlayamaz (sitenin uç noktaları).

@@ -67,6 +67,7 @@ export type ContactBlockData = Base<'contact'> & {
   email?: string | null
   phone?: string | null
   address?: string | null
+  showForm?: boolean | null
 }
 
 /** Görsel nesnesi dolu mu? (id veya null değil) */

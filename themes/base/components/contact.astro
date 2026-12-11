@@ -4,9 +4,12 @@ import type { ContactBlockData } from '@bykus/sdk'
 type Props = { block: ContactBlockData }
 const { block } = Astro.props
 const tel = block.phone?.replace(/[^\d+]/g, '')
+// Form sonucu /api/form yönlendirmesinden gelir (?form=ok|hata).
+const result = Astro.url.searchParams.get('form')
+const showForm = block.showForm !== false
 ---
 
-<section class="block">
+<section class="block" id={showForm ? 'iletisim' : undefined}>
   <div class="wrap grid">
     <div>
       {block.heading && <h2>{block.heading}</h2>}
@@ -42,6 +45,44 @@ const tel = block.phone?.replace(/[^\d+]/g, '')
         )
       }
     </dl>
+    {
+      showForm && (
+        <form class="form" method="post" action="/api/form">
+          {result === 'ok' && (
+            <p class="note ok" role="status">
+              Mesajınız alındı. En kısa sürede dönüş yapacağız.
+            </p>
+          )}
+          {result === 'hata' && (
+            <p class="note err" role="alert">
+              Mesaj gönderilemedi. Alanları kontrol edip tekrar deneyin.
+            </p>
+          )}
+          <input type="hidden" name="path" value={Astro.url.pathname} />
+          <label>
+            Adınız
+            <input name="name" required maxlength="100" autocomplete="name" />
+          </label>
+          <label>
+            E-posta
+            <input name="email" type="email" required maxlength="200" autocomplete="email" />
+          </label>
+          <label>
+            Telefon <span class="opt">(isteğe bağlı)</span>
+            <input name="phone" type="tel" maxlength="40" autocomplete="tel" />
+          </label>
+          <label>
+            Mesajınız
+            <textarea name="message" required maxlength="5000" rows="5" />
+          </label>
+          <label class="hp" aria-hidden="true">
+            Web sitesi
+            <input name="website" tabindex="-1" autocomplete="off" />
+          </label>
+          <button type="submit">Gönder</button>
+        </form>
+      )
+    }
   </div>
 </section>
 
@@ -69,5 +110,61 @@ const tel = block.phone?.replace(/[^\d+]/g, '')
   }
   .address {
     white-space: pre-line;
+  }
+  .form {
+    display: grid;
+    gap: 1rem;
+    grid-column: 1 / -1;
+    max-width: 40rem;
+  }
+  .form label {
+    display: grid;
+    gap: 0.375rem;
+    font-weight: 600;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--color-muted, var(--color-text));
+  }
+  .form input,
+  .form textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.7em 0.85em;
+    border: 1px solid var(--color-line, currentColor);
+    border-radius: var(--radius);
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+  .form button {
+    justify-self: start;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.8em 1.4em;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    cursor: pointer;
+  }
+  .note {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid currentColor;
+  }
+  .ok {
+    color: var(--color-primary);
+  }
+  .err {
+    color: #b42318;
+  }
+  /* Bal küpü: ekran dışında, ekran okuyuculardan gizli. */
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 </style>
