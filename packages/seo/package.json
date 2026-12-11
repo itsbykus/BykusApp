@@ -1,0 +1,18 @@
+{
+  "name": "@bykus/seo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SEO/AEO: meta, Open Graph, JSON-LD, sitemap, robots, llms.txt ve sayfa denetimi (saf fonksiyonlar).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
