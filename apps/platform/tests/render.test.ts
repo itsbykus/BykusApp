@@ -94,7 +94,8 @@ describe('/api/render', () => {
     const res = await render({ host: 'C.Example.Test.', path: '/' })
     expect(res.status).toBe(200)
     expect(res.cache).toBe('no-store')
-    expect(res.body.site).toEqual({
+    expect(res.body.site).toMatchObject({
+      primaryHost: 'c.example.test',
       name: 'C Firma',
       theme: 'base',
       description: null,

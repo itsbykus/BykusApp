@@ -75,6 +75,8 @@ export interface Config {
     'site-settings': SiteSetting;
     'form-submissions': FormSubmission;
     'api-keys': ApiKey;
+    redirects: Redirect;
+    'not-found': NotFound;
     media: Media;
     'audit-logs': AuditLog;
     'payload-kv': PayloadKv;
@@ -92,6 +94,8 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'api-keys': ApiKeysSelect<false> | ApiKeysSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'not-found': NotFoundSelect<false> | NotFoundSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -232,6 +236,19 @@ export interface Page {
   path: string;
   layout?:
     (HeroBlock | TextBlock | FeaturesBlock | GalleryBlock | PricingBlock | FaqBlock | CtaBlock | ContactBlock)[] | null;
+  seo?: {
+    /**
+     * Boşsa "Sayfa başlığı | Site adı". 30–60 karakter önerilir.
+     */
+    title?: string | null;
+    /**
+     * Arama sonucunda görünen özet. 70–160 karakter önerilir.
+     */
+    description?: string | null;
+    image?: (number | null) | Media;
+    type?: ('page' | 'article') | null;
+    noindex?: boolean | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -441,6 +458,29 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  ogImage?: (number | null) | Media;
+  business?: {
+    type?: ('Organization' | 'LocalBusiness') | null;
+    phone?: string | null;
+    email?: string | null;
+    address?: {
+      street?: string | null;
+      city?: string | null;
+      region?: string | null;
+      postalCode?: string | null;
+      country?: string | null;
+    };
+    sameAs?:
+      | {
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Yayınlanan sayfalar arama motorlarına bildirilir (otomatik).
+   */
+  indexNowKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -479,6 +519,37 @@ export interface ApiKey {
   keyPrefix?: string | null;
   lastUsedAt?: string | null;
   keyHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  from: string;
+  /**
+   * Sitede bir yol (/yeni-sayfa) ya da https:// ile tam adres.
+   */
+  to: string;
+  type: '301' | '302';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Ziyaretçilerin bulamadığı adresler. Gerekiyorsa Yönlendirmeler’e ekleyin.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "not-found".
+ */
+export interface NotFound {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  path: string;
+  hits?: number | null;
+  lastSeenAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -551,6 +622,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'api-keys';
         value: number | ApiKey;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'not-found';
+        value: number | NotFound;
       } | null)
     | ({
         relationTo: 'media';
@@ -696,6 +775,15 @@ export interface PagesSelect<T extends boolean = true> {
         faq?: T | FaqBlockSelect<T>;
         cta?: T | CtaBlockSelect<T>;
         contact?: T | ContactBlockSelect<T>;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        type?: T;
+        noindex?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -862,6 +950,30 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  ogImage?: T;
+  business?:
+    | T
+    | {
+        type?: T;
+        phone?: T;
+        email?: T;
+        address?:
+          | T
+          | {
+              street?: T;
+              city?: T;
+              region?: T;
+              postalCode?: T;
+              country?: T;
+            };
+        sameAs?:
+          | T
+          | {
+              url?: T;
+              id?: T;
+            };
+      };
+  indexNowKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -893,6 +1005,30 @@ export interface ApiKeysSelect<T extends boolean = true> {
   keyPrefix?: T;
   lastUsedAt?: T;
   keyHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  tenant?: T;
+  from?: T;
+  to?: T;
+  type?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "not-found_select".
+ */
+export interface NotFoundSelect<T extends boolean = true> {
+  tenant?: T;
+  path?: T;
+  hits?: T;
+  lastSeenAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,7 +1,9 @@
 import { blocks } from '@bykus/registry'
+import { imageField } from '@bykus/sdk'
 import type { CollectionConfig, PayloadRequest, TextFieldSingleValidation } from 'payload'
 import { authenticated, idOf } from '../access'
 import { purgePageCache } from '../cdn'
+import { notifyIndexNow } from '../indexnow'
 import { enforcePageLimit, planBlocks } from '../plan'
 import { createPreviewToken } from '../preview'
 
@@ -92,7 +94,10 @@ export const Pages: CollectionConfig = {
         // Yalnızca yayındaki içerik önbellekte: yayınlama, geri çekme ve yol değişimi.
         if (doc._status !== 'published' && previousDoc?._status !== 'published') return
         const paths = new Set([doc.path, previousDoc?.path].filter(Boolean) as string[])
-        return purgePageCache(req, idOf(doc.tenant), [...paths]).then(() => doc)
+        return Promise.all([
+          purgePageCache(req, idOf(doc.tenant), [...paths]),
+          notifyIndexNow(req, idOf(doc.tenant), [...paths]),
+        ]).then(() => doc)
       },
     ],
     afterDelete: [
@@ -111,6 +116,66 @@ export const Pages: CollectionConfig = {
       validate: validatePath,
       admin: { description: 'Ana sayfa için /' },
     },
-    { name: 'layout', label: 'İçerik', type: 'blocks', blocks, filterOptions: planBlocks },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'İçerik',
+          fields: [
+            { name: 'layout', label: 'İçerik', type: 'blocks', blocks, filterOptions: planBlocks },
+          ],
+        },
+        {
+          label: 'SEO',
+          fields: [
+            {
+              name: 'seoAudit',
+              type: 'ui',
+              admin: { components: { Field: '/components/SeoAudit#SeoAudit' } },
+            },
+            {
+              name: 'seo',
+              type: 'group',
+              label: false,
+              fields: [
+                {
+                  name: 'title',
+                  label: 'SEO başlığı',
+                  type: 'text',
+                  maxLength: 70,
+                  admin: {
+                    description: 'Boşsa "Sayfa başlığı | Site adı". 30–60 karakter önerilir.',
+                  },
+                },
+                {
+                  name: 'description',
+                  label: 'Açıklama',
+                  type: 'textarea',
+                  maxLength: 200,
+                  admin: { description: 'Arama sonucunda görünen özet. 70–160 karakter önerilir.' },
+                },
+                imageField('image', 'Paylaşım görseli (boşsa otomatik üretilir)'),
+                {
+                  name: 'type',
+                  label: 'Sayfa türü',
+                  type: 'select',
+                  defaultValue: 'page',
+                  options: [
+                    { label: 'Sayfa', value: 'page' },
+                    { label: 'Makale / yazı', value: 'article' },
+                  ],
+                },
+                {
+                  name: 'noindex',
+                  label: 'Arama motorlarından gizle (noindex)',
+                  type: 'checkbox',
+                  defaultValue: false,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 }

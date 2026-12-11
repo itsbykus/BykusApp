@@ -14,14 +14,17 @@ import { AuditLogs, withAudit } from './collections/AuditLogs'
 import { Domains } from './collections/Domains'
 import { FormSubmissions } from './collections/FormSubmissions'
 import { Media } from './collections/Media'
+import { NotFound } from './collections/NotFound'
 import { Pages } from './collections/Pages'
 import { Plans } from './collections/Plans'
+import { Redirects } from './collections/Redirects'
 import { SiteSettings } from './collections/SiteSettings'
 import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
 import { formSubmitEndpoint } from './forms'
+import { ogEndpoint } from './og'
 import { gatedPluginCollections } from './plan'
-import { renderEndpoint } from './render'
+import { renderEndpoint, siteIndexEndpoint } from './render'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -41,6 +44,8 @@ const plugins: Plugin[] = [
       'site-settings': { isGlobal: true },
       'form-submissions': {},
       'api-keys': {},
+      redirects: {},
+      'not-found': {},
       // Eklenti koleksiyonları her zaman kiracıya bağlı.
       ...Object.fromEntries(gatedPluginCollections.map((c) => [c.slug, {}])),
     },
@@ -127,11 +132,13 @@ export default buildConfig({
     SiteSettings,
     FormSubmissions,
     ApiKeys,
+    Redirects,
+    NotFound,
     Media,
     AuditLogs,
     ...gatedPluginCollections,
   ]),
-  endpoints: [renderEndpoint, formSubmitEndpoint],
+  endpoints: [renderEndpoint, siteIndexEndpoint, ogEndpoint, formSubmitEndpoint],
   editor: lexicalEditor(),
   secret,
   // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.

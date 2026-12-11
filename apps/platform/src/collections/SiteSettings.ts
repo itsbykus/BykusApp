@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { themeIds } from '@bykus/registry'
 import { imageField, validateUrl } from '@bykus/sdk'
 import type { CollectionConfig, Field, TextFieldSingleValidation } from 'payload'
@@ -86,6 +87,90 @@ export const SiteSettings: CollectionConfig = {
         {
           label: 'Menüler',
           fields: [menu('headerMenu', 'Üst menü', 8), menu('footerMenu', 'Alt menü', 12)],
+        },
+        {
+          label: 'SEO ve işletme',
+          description: 'Arama motorları ve yanıt motorları için yapılandırılmış veri (JSON-LD).',
+          fields: [
+            imageField('ogImage', 'Varsayılan paylaşım görseli'),
+            {
+              name: 'business',
+              label: 'İşletme',
+              type: 'group',
+              fields: [
+                {
+                  name: 'type',
+                  label: 'Tür',
+                  type: 'select',
+                  defaultValue: 'Organization',
+                  options: [
+                    { label: 'Kurum / marka', value: 'Organization' },
+                    { label: 'Yerel işletme (adresi olan)', value: 'LocalBusiness' },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'phone', label: 'Telefon', type: 'text', maxLength: 40 },
+                    { name: 'email', label: 'E-posta', type: 'email' },
+                  ],
+                },
+                {
+                  name: 'address',
+                  label: 'Adres',
+                  type: 'group',
+                  fields: [
+                    { name: 'street', label: 'Sokak / cadde', type: 'text', maxLength: 200 },
+                    {
+                      type: 'row',
+                      fields: [
+                        { name: 'city', label: 'İlçe / şehir', type: 'text', maxLength: 100 },
+                        { name: 'region', label: 'İl', type: 'text', maxLength: 100 },
+                        { name: 'postalCode', label: 'Posta kodu', type: 'text', maxLength: 20 },
+                        {
+                          name: 'country',
+                          label: 'Ülke',
+                          type: 'text',
+                          defaultValue: 'TR',
+                          maxLength: 2,
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  name: 'sameAs',
+                  label: 'Sosyal medya profilleri',
+                  type: 'array',
+                  maxRows: 10,
+                  fields: [
+                    {
+                      name: 'url',
+                      label: 'Adres',
+                      type: 'text',
+                      required: true,
+                      validate: (v: unknown) =>
+                        (typeof v === 'string' && /^https:\/\/\S+$/.test(v)) ||
+                        'https:// ile başlamalı',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'indexNowKey',
+              label: 'IndexNow anahtarı',
+              type: 'text',
+              admin: {
+                readOnly: true,
+                description: 'Yayınlanan sayfalar arama motorlarına bildirilir (otomatik).',
+              },
+              hooks: {
+                // Herkese açık doğrulama anahtarı (/<anahtar>.txt); gizli değildir.
+                beforeChange: [({ value }) => value || randomBytes(16).toString('hex')],
+              },
+            },
+          ],
         },
       ],
     },

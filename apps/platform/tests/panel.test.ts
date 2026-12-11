@@ -100,7 +100,7 @@ describe('site ayarları', () => {
     })
     const res = await render('e.example.test')
     expect(res.status).toBe(200)
-    expect(res.body.site).toEqual({
+    expect(res.body.site).toMatchObject({
       name: 'E Firma',
       theme: 'base',
       description: 'E açıklama',
