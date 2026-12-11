@@ -2,15 +2,18 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 1 — Çekirdek platform
-- **Son biten adım:** 1.7 izolasyon testleri (14 test yeşil)
-- **Sıradaki adım:** Faz 1 kapanış: panel duman testi + CI doğrulama
-- **Durum:** devam ediyor
+- **Aktif faz:** 2 — SDK + registry (başlamadı, "devam" onayı bekleniyor)
+- **Son biten adım:** Faz 1 tamam (2026-12-11): panel çalışıyor, 14 izolasyon testi CI'da yeşil
+- **Sıradaki adım:** 2.1 `packages/sdk`: defineTheme / definePlugin / blok sözleşmesi
+- **Durum:** faz sonu — kullanıcı onayı bekleniyor
 
 ## Açık notlar / kararlar
 
 - 2026-12-11: Altyapı kararları alındı (bkz. ARCHITECTURE.md "Kararlar").
-- Yerel makinede Docker yok → Faz 1'de yerel Postgres yöntemi seçilecek
-  (Windows için PostgreSQL kurulumu veya Hetzner'deki Postgres'e SSH tüneli).
-- Payload 3.96 Node `^24.22.3` istiyor; yerelde `v24.22.0` var → Faz 1 başında Node güncellenmeli.
+- Node 26 LTS (yerel v26.15.0). Yerel DB: `pnpm --filter @bykus/platform db` (embedded-postgres, PG 18,
+  veri `apps/platform/.data/`). Sonra ayrı terminalde `pnpm --filter @bykus/platform dev` → http://localhost:3000/admin
+- Windows'ta initdb Türkçe locale adıyla bozuluyor → `--locale=C --encoding=UTF8` kullanılıyor.
+- Şema yerelde otomatik push'lanıyor. **Canlıya almadan önce (Faz 9) ilk migration üretilmeli** (`payload migrate:create`).
+- Owner'ın kendi sitesine editör eklemesi bilinçli olarak kapalı; Faz 4'te açılacak.
+- pnpm 12 yeni sürümleri bekletiyor (minimumReleaseAge); taze Payload sürümleri `pnpm-workspace.yaml`'da istisna.
 - Secret taraması: gitleaks yerine GitHub secret scanning + push protection; CodeQL default setup.

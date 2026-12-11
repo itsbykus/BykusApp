@@ -42,6 +42,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 - [ ] 4.2 Menüler, site ayarları, tema seçimi
 - [ ] 4.3 Formlar + gelen mesajlar
 - [ ] 4.4 Paket kısıtlarının panel + API'de uygulanması
+- [ ] 4.5 Owner kendi sitesine editör ekleyebilsin (izolasyon testleriyle)
 
 ## Faz 5 — MCP sunucusu
 
@@ -74,7 +75,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 9 — Canlıya alma
 
-- [ ] 9.1 Hetzner/Coolify servisleri (platform, web, mcp, postgres)
+- [ ] 9.1 İlk migration + Hetzner/Coolify servisleri (platform, web, mcp, postgres)
 - [ ] 9.2 Cloudflare for SaaS: müşteri alan adları + SSL
 - [ ] 9.3 İzleme ve uyarılar
 - [ ] 9.4 İlk gerçek müşteri sitesi
