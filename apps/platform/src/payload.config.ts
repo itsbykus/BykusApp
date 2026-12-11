@@ -9,6 +9,7 @@ import { tr } from '@payloadcms/translations/languages/tr'
 import { buildConfig, type FieldAccess, type Plugin } from 'payload'
 import sharp from 'sharp'
 import { isSuperAdmin, ownedTenantIds } from './access'
+import { ApiKeys } from './collections/ApiKeys'
 import { AuditLogs, withAudit } from './collections/AuditLogs'
 import { Domains } from './collections/Domains'
 import { FormSubmissions } from './collections/FormSubmissions'
@@ -39,6 +40,7 @@ const plugins: Plugin[] = [
       pages: {},
       'site-settings': { isGlobal: true },
       'form-submissions': {},
+      'api-keys': {},
       // Eklenti koleksiyonları her zaman kiracıya bağlı.
       ...Object.fromEntries(gatedPluginCollections.map((c) => [c.slug, {}])),
     },
@@ -124,6 +126,7 @@ export default buildConfig({
     Pages,
     SiteSettings,
     FormSubmissions,
+    ApiKeys,
     Media,
     AuditLogs,
     ...gatedPluginCollections,

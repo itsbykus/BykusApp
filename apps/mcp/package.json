@@ -1,0 +1,27 @@
+{
+  "name": "@bykus/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Siteleri AI ajanlarından yönetmek için MCP sunucusu (Streamable HTTP).",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "start": "tsx --env-file-if-exists=.env src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run"
+  },
+  "dependencies": {
+    "@bykus/platform": "workspace:*",
+    "@bykus/registry": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "payload": "3.96.0",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "cross-env": "^7.0.3",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

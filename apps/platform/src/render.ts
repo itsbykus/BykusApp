@@ -1,3 +1,4 @@
+import { isSafeUrl } from '@bykus/sdk'
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import type { Endpoint, PayloadRequest } from 'payload'
 import { FALLBACK_THEME, themeAllowed } from './collections/SiteSettings'
@@ -18,12 +19,21 @@ type Lexical = Parameters<typeof convertLexicalToHTML>[0]['data']
 const isLexical = (v: unknown): v is Lexical =>
   typeof v === 'object' && v !== null && (v as { root?: { type?: string } }).root?.type === 'root'
 
-/** Lexical JSON'ları { html } ile değiştirir (renderer'da Lexical gerekmez; URL'ler temizlenir). */
+/**
+ * Lexical JSON'ları { html } ile değiştirir (renderer'da Lexical gerekmez; URL'ler temizlenir).
+ * Ayrıca her `url` alanı güvenli değilse null olur: kayıt doğrulamasını atlamış eski/elle yazılmış
+ * veri (ör. `javascript:`) hiçbir temada bağlantıya dönüşmez.
+ */
 export const richTextToHtml = (value: unknown): unknown => {
   if (isLexical(value)) return { html: convertLexicalToHTML({ data: value }) }
   if (Array.isArray(value)) return value.map(richTextToHtml)
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, richTextToHtml(v)]))
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        k === 'url' && typeof v === 'string' ? (isSafeUrl(v) ? v : null) : richTextToHtml(v),
+      ]),
+    )
   }
   return value
 }
@@ -78,7 +88,10 @@ const siteInfo = async (req: PayloadRequest, tenant: Tenant) => {
       logo && typeof logo === 'object' && logo.url
         ? { url: logo.url, alt: logo.alt, width: logo.width, height: logo.height }
         : null,
-    menus: { header: links(settings?.headerMenu), footer: links(settings?.footerMenu) },
+    menus: {
+      header: links(settings?.headerMenu).filter((l) => isSafeUrl(l.url)),
+      footer: links(settings?.footerMenu).filter((l) => isSafeUrl(l.url)),
+    },
   }
 }
 

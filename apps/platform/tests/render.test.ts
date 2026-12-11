@@ -365,4 +365,12 @@ describe('yardımcılar', () => {
     expect(out[0].content.html).toContain('Merhaba &lt;b&gt;')
     expect(out[0].content.html).not.toContain('javascript:')
   })
+
+  it('güvensiz url alanları renderer çıktısında null olur', () => {
+    const out = richTextToHtml([
+      { blockType: 'cta', action: { label: 'x', url: 'javascript:alert(1)' } },
+      { blockType: 'cta', action: { label: 'y', url: '/iletisim' } },
+    ]) as { action: { url: string | null } }[]
+    expect(out.map((b) => b.action.url)).toEqual([null, '/iletisim'])
+  })
 })

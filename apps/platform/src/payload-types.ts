@@ -74,6 +74,7 @@ export interface Config {
     pages: Page;
     'site-settings': SiteSetting;
     'form-submissions': FormSubmission;
+    'api-keys': ApiKey;
     media: Media;
     'audit-logs': AuditLog;
     'payload-kv': PayloadKv;
@@ -90,6 +91,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    'api-keys': ApiKeysSelect<false> | ApiKeysSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -459,6 +461,28 @@ export interface FormSubmission {
   createdAt: string;
 }
 /**
+ * AI ajanları (MCP) için anahtarlar. Anahtar, oluşturan kullanıcının yetkileriyle ve seçilen kapsamlarla çalışır.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "api-keys".
+ */
+export interface ApiKey {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  name: string;
+  scopes: ('content:read' | 'content:write' | 'content:publish' | 'settings:write' | 'media:write')[];
+  /**
+   * Boşsa süresiz.
+   */
+  expiresAt?: string | null;
+  user?: (number | null) | User;
+  keyPrefix?: string | null;
+  lastUsedAt?: string | null;
+  keyHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs".
  */
@@ -523,6 +547,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'form-submissions';
         value: number | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'api-keys';
+        value: number | ApiKey;
       } | null)
     | ({
         relationTo: 'media';
@@ -849,6 +877,22 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
   phone?: T;
   message?: T;
   path?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "api-keys_select".
+ */
+export interface ApiKeysSelect<T extends boolean = true> {
+  tenant?: T;
+  name?: T;
+  scopes?: T;
+  expiresAt?: T;
+  user?: T;
+  keyPrefix?: T;
+  lastUsedAt?: T;
+  keyHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

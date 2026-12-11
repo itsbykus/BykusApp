@@ -76,7 +76,8 @@ export const Pages: CollectionConfig = {
       ],
     },
   },
-  versions: { drafts: true, maxPerDoc: 50 },
+  // Taslaklar da doğrulanır: aksi hâlde ör. `javascript:` bağlantısı taslakta saklanıp önizlemede çizilirdi.
+  versions: { drafts: { validate: true }, maxPerDoc: 50 },
   // Kiracı kısıtını multi-tenant eklentisi ekler; ziyaretçiler sayfaları /api/render ile okur.
   access: {
     read: authenticated,
