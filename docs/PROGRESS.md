@@ -15,5 +15,6 @@
 - Windows'ta initdb Türkçe locale adıyla bozuluyor → `--locale=C --encoding=UTF8` kullanılıyor.
 - Şema yerelde otomatik push'lanıyor. **Canlıya almadan önce (Faz 9) ilk migration üretilmeli** (`payload migrate:create`).
 - Owner'ın kendi sitesine editör eklemesi bilinçli olarak kapalı; Faz 4'te açılacak.
+- Güvenlik override'ları `pnpm-workspace.yaml`'da (dompurify, happy-dom, esbuild); Payload güncellenince gözden geçir.
 - pnpm 12 yeni sürümleri bekletiyor (minimumReleaseAge); taze Payload sürümleri `pnpm-workspace.yaml`'da istisna.
 - Secret taraması: gitleaks yerine GitHub secret scanning + push protection; CodeQL default setup.

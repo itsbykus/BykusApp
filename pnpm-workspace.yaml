@@ -24,3 +24,9 @@ allowBuilds:
   unrs-resolver: true
   "@embedded-postgres/windows-x64": true
   "@embedded-postgres/linux-x64": true
+
+# Güvenlik: Payload alt bağımlılıklarındaki açıklar (Dependabot). Payload güncellenince gözden geçir.
+overrides:
+  dompurify: ">=3.5.0"
+  happy-dom: ">=21.0.4"
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"
