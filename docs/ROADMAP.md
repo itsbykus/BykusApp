@@ -46,10 +46,10 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 5 — MCP sunucusu
 
-- [ ] 5.1 `apps/mcp`: Streamable HTTP, API anahtarları + scope'lar
-- [ ] 5.2 Araçlar: site bilgisi, sayfa/blok CRUD (taslak), yayınla, menü, ayarlar, medya
-- [ ] 5.3 Tema/blok şemasını listeleme araçları
-- [ ] 5.4 Paket kısıtı MCP'de; Claude Code bağlantı testi
+- [x] 5.1 `apps/mcp`: Streamable HTTP, API anahtarları + scope'lar
+- [x] 5.2 Araçlar: site bilgisi, sayfa/blok CRUD (taslak), yayınla, menü, ayarlar, medya
+- [x] 5.3 Tema/blok şemasını listeleme araçları
+- [x] 5.4 Paket kısıtı MCP'de; Claude Code bağlantı testi
 
 ## Faz 6 — SEO / AEO
 

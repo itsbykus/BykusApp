@@ -18,6 +18,8 @@ const pg = new EmbeddedPostgres({
   persistent: true,
   // Windows'ta Türkçe locale adı (ASCII dışı) initdb'yi bozar.
   initdbFlags: ['--encoding=UTF8', '--locale=C'],
+  // PG 18 io_worker süreçleri Windows'ta durdurulunca sahipsiz kalıyor.
+  postgresFlags: ['-c', 'io_method=sync'],
 })
 
 if (fresh) await pg.initialise()

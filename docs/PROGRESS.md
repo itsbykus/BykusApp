@@ -2,11 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 5 — MCP sunucusu (başlamadı, "devam" onayı bekleniyor)
-- **Son biten adım:** Faz 4 tamam (2026-12-11): canlı önizleme, site ayarları/menüler/tema, iletişim formu,
-  paket kısıtları, owner'ın editör yönetimi
-- **Sıradaki adım:** 5.1 `apps/mcp`: Streamable HTTP, API anahtarları + scope'lar
-- **Durum:** faz sonu — kullanıcı onayı bekleniyor
+- **Aktif faz:** 6 — SEO / AEO (kullanıcı: Faz 6 bitene kadar durma)
+- **Son biten adım:** Faz 5 tamam (2026-12-11): apps/mcp, API anahtarları + kapsamlar, 18 araç, duman testi
+- **Sıradaki adım:** 6.1 `packages/seo`: meta, OG, canonical, hreflang
+- **Durum:** faz ortası
 
 ## Açık notlar / kararlar
 
@@ -23,7 +22,6 @@
 - Faz 2: `pnpm registry --check` registry testinde de koşuyor; `themes/*` veya `plugins/*` değişince `pnpm registry`.
 - Faz 2: `transpilePackages` gerekmedi; Turbopack workspace TS paketlerini dev ve build'de derliyor (denendi).
 - Faz 3: `imageField` kiracı `filterOptions`'ı aldı; A, B'nin görselini bloğa ekleyemez (testli).
-- Windows'ta platform testi sonunda ara sıra `EBUSY rmdir` uyarısı (geçici PG klasörü); çıkış kodu 0.
 - Faz 3: yerel demo: `pnpm --filter @bykus/platform seed` → http://demo.localhost:4321 (THEME-GUIDE "Yerelde görmek").
 - Faz 3: Cloudflare'de HTML'in önbelleklenmesi için Faz 9'da Cache Rule ("Eligible for cache") gerekir; purge
   `CLOUDFLARE_ZONE_ID` + `CLOUDFLARE_API_TOKEN` ile. Tema deploy'unda tam purge da Faz 9'da.
@@ -54,3 +52,7 @@
   yalnızca superadmin şifre belirleyince işaret kalkar; işaretli hesap başka siteye eklenemez. Owner bir
   hesabın şifresini/e-postasını değiştirirse hesap yeniden işaretlenir. Var olan e-postayla ekleme hatası, e-postanın
   platformda kayıtlı olduğunu belli eder (düşük risk; davet akışıyla Faz 7/8'de).
+- Faz 5: superadmin (platform geneli) anahtarı yok; anahtarlar kiracıya bağlı. Eklenti araçları yok
+  (eklentiler Faz 10). MCP'de hız sınırı Faz 7.3. Gerçek Claude Code istemcisiyle elle bağlanılmadı;
+  `pnpm --filter @bykus/mcp smoke` SDK istemcisiyle gerçek süreci test ediyor (bkz. docs/MCP.md).
+- Faz 5: gömülü PG'de `io_method=sync` (Windows'ta sahipsiz io_worker süreçleri ve EBUSY bitti).

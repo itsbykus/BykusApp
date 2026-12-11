@@ -32,6 +32,8 @@ export default async function setup(project: TestProject) {
     password: 'postgres',
     persistent: false,
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
+    // PG 18 io_worker süreçleri Windows'ta durdurulunca sahipsiz kalıyor (klasör kilitli: EBUSY).
+    postgresFlags: ['-c', 'io_method=sync'],
     onLog: () => {},
   })
   await pg.initialise()

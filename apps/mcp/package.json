@@ -8,7 +8,8 @@
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
     "start": "tsx --env-file-if-exists=.env src/main.ts",
     "typecheck": "tsc --noEmit",
-    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run"
+    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
+    "smoke": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/smoke.ts"
   },
   "dependencies": {
     "@bykus/platform": "workspace:*",
@@ -22,6 +23,7 @@
     "@types/node": "26.6.12",
     "cross-env": "^7.0.3",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "embedded-postgres": "18.7.0-beta.19"
   }
 }

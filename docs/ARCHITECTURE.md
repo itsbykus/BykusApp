@@ -25,6 +25,10 @@ paketleridir; hangi müşteride hangisinin açık olduğu pakete (plan) göre be
 - Faz 4: ziyaretçi formu JS'siz HTML formudur: web `/api/form` → platform `/api/forms/submit`; site
   formdan değil Host'tan belirlenir.
 - Faz 4: kayıtların kiracısı oluşturulduktan sonra yalnızca superadmin tarafından değişir.
+- Faz 5: `apps/mcp` Payload Local API'yi platform config'iyle kullanır (aynı DB). API anahtarı kiracıya
+  ve oluşturan kullanıcıya bağlıdır; araçlar o kullanıcı olarak `overrideAccess: false` ile çalışır,
+  kapsamlar araç listesini belirler. Ayrıntı: [MCP.md](MCP.md).
+- Faz 5: taslaklar da doğrulanır (`drafts.validate`); renderer ayrıca her `url` alanını `isSafeUrl` ile süzer.
 
 ## Yığın
 
