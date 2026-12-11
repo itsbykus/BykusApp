@@ -27,7 +27,8 @@ const nextConfig: NextConfig = {
     return [{ source: '/', destination: '/admin', permanent: false }]
   },
   turbopack: {
-    root: path.resolve(dirname),
+    // pnpm monorepo: bağımlılıklar kökteki node_modules'ta
+    root: path.resolve(dirname, '../..'),
   },
 }
 
