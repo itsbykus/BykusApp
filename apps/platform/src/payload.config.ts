@@ -1,6 +1,5 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { pluginCollections } from '@bykus/registry'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -20,6 +19,7 @@ import { SiteSettings } from './collections/SiteSettings'
 import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
 import { formSubmitEndpoint } from './forms'
+import { gatedPluginCollections } from './plan'
 import { renderEndpoint } from './render'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -37,7 +37,7 @@ const plugins: Plugin[] = [
       'site-settings': { isGlobal: true },
       'form-submissions': {},
       // Eklenti koleksiyonları her zaman kiracıya bağlı.
-      ...Object.fromEntries(pluginCollections.map((c) => [c.slug, {}])),
+      ...Object.fromEntries(gatedPluginCollections.map((c) => [c.slug, {}])),
     },
     userHasAccessToAllTenants: (user) => isSuperAdmin(user),
     // Kayıt oluşturulduktan sonra başka siteye taşınamaz (birden çok sitede rolü olan kullanıcı dahil).
@@ -123,7 +123,7 @@ export default buildConfig({
     FormSubmissions,
     Media,
     AuditLogs,
-    ...pluginCollections,
+    ...gatedPluginCollections,
   ]),
   endpoints: [renderEndpoint, formSubmitEndpoint],
   editor: lexicalEditor(),

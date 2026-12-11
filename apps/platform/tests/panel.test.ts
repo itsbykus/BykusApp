@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest'
 import { themeAllowed } from '@/collections/SiteSettings'
 import { formSubmitEndpoint } from '@/forms'
 import type { Tenant, User } from '@/payload-types'
+import { blockAllowed, gateByPlan, planBlocks } from '@/plan'
 import { renderEndpoint } from '@/render'
 
 // Faz 4: müşteri paneli (site ayarları, menüler, tema).
@@ -304,5 +305,86 @@ describe('formlar', () => {
         overrideAccess: false,
       }),
     ).rejects.toThrow()
+  })
+})
+
+describe('paket kısıtları', () => {
+  let tenantG: Tenant
+  let ownerG: User
+
+  // 1x1 PNG (~70 bayt)
+  const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+    'base64',
+  )
+  const upload = (name: string) =>
+    payload.create({
+      collection: 'media',
+      data: { alt: name, tenant: tenantG.id },
+      file: { data: PNG, mimetype: 'image/png', name, size: PNG.length },
+      user: as(ownerG),
+      overrideAccess: false,
+    })
+
+  beforeAll(async () => {
+    const plan = await payload.create({
+      collection: 'plans',
+      data: {
+        name: 'Sınırlı',
+        slug: 'sinirli',
+        themes: ['base'],
+        limits: { maxPages: 2, storageMB: 100 / (1024 * 1024) },
+      },
+    })
+    // Registry'de eklenti yok: doğrulamayı atlayıp sahte eklentiyi doğrudan yaz.
+    await payload.db.updateOne({ collection: 'plans', id: plan.id, data: { plugins: ['demo'] } })
+    tenantG = await payload.create({
+      collection: 'tenants',
+      data: { name: 'G Firma', slug: 'g-firma', status: 'active', plan: plan.id },
+    })
+    ownerG = await user('owner-g@example.test', tenantG, 'owner')
+  })
+
+  it('sayfa sınırı aşılamaz', async () => {
+    const page = (path: string) =>
+      payload.create({
+        collection: 'pages',
+        data: { tenant: tenantG.id, title: path, path },
+        user: as(ownerG),
+        overrideAccess: false,
+      })
+    await page('/')
+    await page('/iki')
+    await expect(page('/uc')).rejects.toThrow(/sayfa sınırına/)
+  })
+
+  it('depolama sınırı aşılamaz', async () => {
+    await upload('bir.png')
+    await expect(upload('iki.png')).rejects.toThrow(/depolama sınırı/)
+  })
+
+  it('düzenleyicide yalnız paketin blokları; kayıtlı olmayan blok reddedilir', async () => {
+    const req = await createLocalReq({}, payload)
+    const slugs = await planBlocks({ data: { tenant: tenantG.id }, req })
+    expect(slugs).toEqual(expect.arrayContaining(['hero', 'text', 'contact']))
+    expect(blockAllowed('demo-liste', [])).toBe(false)
+    expect(blockAllowed('hero', [])).toBe(true)
+  })
+
+  it('eklenti koleksiyonu yalnızca paketi eklentiyi içeren sitelere açık', async () => {
+    const all = () => true
+    const access = gateByPlan(
+      {
+        slug: 'demo-items',
+        fields: [],
+        access: { read: all, create: all, update: all, delete: all },
+      },
+      'demo',
+    ).access as Record<string, (a: object) => unknown>
+    const reqE = await createLocalReq({ user: as(ownerE) }, payload)
+    expect(await access.read({ req: reqE })).toEqual({ tenant: { in: [tenantG.id] } })
+    expect(await access.create({ req: reqE, data: { tenant: tenantE.id } })).toBe(false)
+    const reqG = await createLocalReq({ user: as(ownerG) }, payload)
+    expect(await access.create({ req: reqG, data: { tenant: tenantG.id } })).toBe(true)
   })
 })

@@ -1,27 +1,17 @@
-import { plugins } from '@bykus/registry'
-import { coreBlocks } from '@bykus/sdk'
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import type { Endpoint, PayloadRequest } from 'payload'
 import { FALLBACK_THEME, themeAllowed } from './collections/SiteSettings'
 import type { Media, Page, Plan, SiteSetting, Tenant } from './payload-types'
+import { blockAllowed } from './plan'
 import { verifyPreviewToken } from './preview'
 
 // Renderer'ın (apps/web) tek veri kaynağı. Ziyaretçiye açık içerik döner; domains ve pages
 // koleksiyonları herkese açılmaz, alan adı listesi dökülemez.
 //   GET /api/render?host=ornek.com&path=/hakkimizda[&preview=<belirteç>]
 
-const CORE = new Set(coreBlocks.map((b) => b.slug))
-const BLOCK_PLUGIN = new Map(
-  plugins.flatMap((p) => (p.blocks ?? []).map((b) => [b.slug, p.id] as const)),
-)
-
-/** Çekirdek bloklar her zaman; eklenti blokları yalnızca paket o eklentiye izin veriyorsa. */
+/** Paket sonradan daraltılırsa kayıtlı eklenti blokları da ziyaretçiye gösterilmez. */
 export const allowedBlocks = <T extends { blockType: string }>(layout: T[], pluginIds: string[]) =>
-  layout.filter((b) => {
-    if (CORE.has(b.blockType)) return true
-    const plugin = BLOCK_PLUGIN.get(b.blockType)
-    return plugin !== undefined && pluginIds.includes(plugin)
-  })
+  layout.filter((b) => blockAllowed(b.blockType, pluginIds))
 
 type Lexical = Parameters<typeof convertLexicalToHTML>[0]['data']
 

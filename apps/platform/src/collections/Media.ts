@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { authenticated } from '../access'
+import { enforceStorageLimit } from '../plan'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -11,6 +12,7 @@ export const Media: CollectionConfig = {
     update: authenticated,
     delete: authenticated,
   },
+  hooks: { beforeChange: [enforceStorageLimit] },
   fields: [{ name: 'alt', label: 'Alternatif metin', type: 'text', required: true }],
   upload: {
     // SVG bilerek yok: içinde script taşıyabilir (XSS).

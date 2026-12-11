@@ -2,6 +2,7 @@ import { blocks } from '@bykus/registry'
 import type { CollectionConfig, PayloadRequest, TextFieldSingleValidation } from 'payload'
 import { authenticated, idOf } from '../access'
 import { purgePageCache } from '../cdn'
+import { enforcePageLimit, planBlocks } from '../plan'
 import { createPreviewToken } from '../preview'
 
 // '/' ya da küçük harf/rakam/tire segmentleri: /hakkimizda, /hizmetler/web-tasarim
@@ -84,6 +85,7 @@ export const Pages: CollectionConfig = {
     delete: authenticated,
   },
   hooks: {
+    beforeChange: [enforcePageLimit],
     afterChange: [
       ({ doc, previousDoc, req }) => {
         // Yalnızca yayındaki içerik önbellekte: yayınlama, geri çekme ve yol değişimi.
@@ -108,6 +110,6 @@ export const Pages: CollectionConfig = {
       validate: validatePath,
       admin: { description: 'Ana sayfa için /' },
     },
-    { name: 'layout', label: 'İçerik', type: 'blocks', blocks },
+    { name: 'layout', label: 'İçerik', type: 'blocks', blocks, filterOptions: planBlocks },
   ],
 }

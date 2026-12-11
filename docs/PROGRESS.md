@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 4 — Müşteri paneli
-- **Son biten adım:** 4.3 iletişim formu (web `/api/form` → platform `/api/forms/submit`) + Gelen mesajlar
-- **Sıradaki adım:** 4.4 Paket kısıtlarının panel + API'de uygulanması
+- **Son biten adım:** 4.4 paket kısıtları: sayfa sınırı, depolama, eklenti blokları/koleksiyonları (`src/plan.ts`)
+- **Sıradaki adım:** 4.5 Owner kendi sitesine editör ekleyebilsin
 - **Durum:** faz ortası
 
 ## Açık notlar / kararlar
@@ -42,3 +42,7 @@
 - Faz 4.3: form = sabit iletişim formu (ad, e-posta, telefon, mesaj) + bal küpü. Yok: hız sınırı ve
   Turnstile (Faz 7.3), yeni mesajda e-posta bildirimi (e-posta adaptörü yok), KVKK onay kutusu/metni,
   özel form oluşturucu (Faz 10 "Gelişmiş form"). Sayfa yolu `/api` ile başlayamaz (sitenin uç noktaları).
+- Faz 4.4: sınırlar herkese (superadmin dahil) uygulanır; istisna gerekirse paketi değiştir. Özel alan
+  adı sınırı (`limits.customDomain`) Faz 9.2'de: platform alt alan adı henüz tanımlı değil. Eklenti
+  koleksiyonları panel menüsünde gizlenmiyor (sunucu reddediyor); gizleme eklentiler gelince (Faz 10).
+  Depolama hesabı orijinal dosya boyutu; Faz 6 görsel boyutları eklenince türevler de sayılmalı.
