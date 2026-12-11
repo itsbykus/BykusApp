@@ -74,7 +74,16 @@ export const enforcePageLimit: CollectionBeforeChangeHook = async ({ data, opera
 }
 
 // Dosya sistemi/S3'teki nesneyi tanımlayan alanlar; yalnızca gerçek dosya yüklemesi değiştirir.
-const FILE_META = ['filename', 'filesize', 'mimeType', 'width', 'height', 'url'] as const
+const FILE_META = ['filename', 'filesize', 'mimeType', 'width', 'height', 'url', 'sizes'] as const
+
+type Sized = {
+  filesize?: number | null
+  sizes?: Record<string, { filesize?: number | null } | undefined> | null
+}
+
+/** Dosya + türetilmiş görsel boyutlarının (WebP) toplam baytı. */
+export const storedBytes = (d: Sized) =>
+  (d.filesize ?? 0) + Object.values(d.sizes ?? {}).reduce((n, s) => n + (s?.filesize ?? 0), 0)
 
 /**
  * Yeni dosya (oluşturma, kopyalama, dosya değişimi) paketin depolama sınırını aşamaz. Dosyasız
@@ -103,14 +112,14 @@ export const enforceStorageLimit: CollectionBeforeChangeHook = async ({
         ...(originalDoc?.id ? [{ id: { not_equals: originalDoc.id } }] : []),
       ],
     },
-    select: { filesize: true },
+    select: { filesize: true, sizes: true },
     pagination: false,
     depth: 0,
     overrideAccess: true,
     req,
   })
-  const used = docs.reduce((sum, d) => sum + (d.filesize ?? 0), 0)
-  if (used + data.filesize > limitMB * 1024 * 1024) {
+  const used = docs.reduce((sum, d) => sum + storedBytes(d as Sized), 0)
+  if (used + storedBytes(data as Sized) > limitMB * 1024 * 1024) {
     throw deny(`Paketinizin depolama sınırı (${limitMB} MB) aşılıyor.`)
   }
   return data

@@ -118,3 +118,15 @@ describe('iskelet komutu', () => {
     await expect(scaffold(root, 'theme', 'x', "a'b")).rejects.toThrow(/içeremez/)
   })
 })
+
+describe('tema layout sözleşmesi', () => {
+  it('her Layout.astro SEO etiketleri için <slot name="head" /> içerir', async () => {
+    const { readdir } = await import('node:fs/promises')
+    const themesDir = path.join(ROOT, 'themes')
+    for (const id of await readdir(themesDir)) {
+      const file = path.join(themesDir, id, 'Layout.astro')
+      const src = await readFile(file, 'utf8').catch(() => null)
+      if (src !== null) expect(src, `${id}/Layout.astro`).toMatch(/<slot\s+name="head"\s*\/>/)
+    }
+  })
+})

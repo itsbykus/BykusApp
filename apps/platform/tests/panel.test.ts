@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest'
 import { themeAllowed } from '@/collections/SiteSettings'
 import { formSubmitEndpoint } from '@/forms'
 import type { Tenant, User } from '@/payload-types'
-import { blockAllowed, gateByPlan, planBlocks } from '@/plan'
+import { blockAllowed, gateByPlan, planBlocks, storedBytes } from '@/plan'
 import { renderEndpoint } from '@/render'
 
 // Faz 4: müşteri paneli (site ayarları, menüler, tema).
@@ -381,6 +381,39 @@ describe('paket kısıtları', () => {
       filesize: first.filesize,
       filename: first.filename,
     })
+  })
+
+  it('kota türetilmiş görsel boyutlarını da sayar', async () => {
+    expect(
+      storedBytes({ filesize: 100, sizes: { sm: { filesize: 40 }, md: { filesize: null } } }),
+    ).toBe(140)
+    // Gürültülü 800px görsel: WebP türevi (sm) üretilir. Sınır = orijinal + 1 bayt → türevle aşılır.
+    const sharp = (await import('sharp')).default
+    const noise = Buffer.from(
+      Array.from({ length: 800 * 800 * 3 }, () => Math.floor(Math.random() * 256)),
+    )
+    const png = await sharp(noise, { raw: { width: 800, height: 800, channels: 3 } })
+      .png()
+      .toBuffer()
+    const plan = await payload.create({
+      collection: 'plans',
+      data: {
+        name: 'Türev',
+        slug: 'turev',
+        limits: { storageMB: (png.length + 1) / (1024 * 1024) },
+      },
+    })
+    const t = await payload.create({
+      collection: 'tenants',
+      data: { name: 'T Firma', slug: 't-firma', status: 'active', plan: plan.id },
+    })
+    await expect(
+      payload.create({
+        collection: 'media',
+        data: { alt: 'gürültü', tenant: t.id },
+        file: { data: png, mimetype: 'image/png', name: 'gurultu.png', size: png.length },
+      }),
+    ).rejects.toThrow(/depolama sınırı/)
   })
 
   it('düzenleyicide yalnız paketin blokları; kayıtlı olmayan blok reddedilir', async () => {
