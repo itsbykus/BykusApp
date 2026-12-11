@@ -138,8 +138,11 @@ describe('kiracı izolasyonu', () => {
       collection: 'tenants',
       user: as(superadmin),
       overrideAccess: false,
+      pagination: false,
     })
-    expect(res.totalDocs).toBe(2)
+    // DB diğer test dosyalarıyla ortak: kendi sitelerimizin ikisi de görünmeli.
+    const ids = res.docs.map((t) => t.id)
+    expect(ids).toEqual(expect.arrayContaining([tenantA.id, tenantB.id]))
   })
 
   it('giriş yapmamış kullanıcı alan adlarını okuyamaz', async () => {
@@ -203,8 +206,10 @@ describe('denetim kaydı', () => {
     const res = await payload.find({
       collection: 'audit-logs',
       where: { targetCollection: { equals: 'domains' }, action: { equals: 'create' } },
+      pagination: false,
     })
-    expect(res.totalDocs).toBe(2)
+    const tenants = res.docs.map((l) => l.tenant)
+    expect(tenants).toEqual(expect.arrayContaining([String(tenantA.id), String(tenantB.id)]))
   })
 
   it('owner denetim kaydını okuyamaz', async () => {

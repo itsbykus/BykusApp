@@ -1,0 +1,117 @@
+import { plugins } from '@bykus/registry'
+import { coreBlocks } from '@bykus/sdk'
+import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
+import type { Endpoint, PayloadRequest } from 'payload'
+import type { Page, Plan, Tenant } from './payload-types'
+import { verifyPreviewToken } from './preview'
+
+// Renderer'ın (apps/web) tek veri kaynağı. Ziyaretçiye açık içerik döner; domains ve pages
+// koleksiyonları herkese açılmaz, alan adı listesi dökülemez.
+//   GET /api/render?host=ornek.com&path=/hakkimizda[&preview=<belirteç>]
+
+const CORE = new Set(coreBlocks.map((b) => b.slug))
+const BLOCK_PLUGIN = new Map(
+  plugins.flatMap((p) => (p.blocks ?? []).map((b) => [b.slug, p.id] as const)),
+)
+
+/** Çekirdek bloklar her zaman; eklenti blokları yalnızca paket o eklentiye izin veriyorsa. */
+export const allowedBlocks = <T extends { blockType: string }>(layout: T[], pluginIds: string[]) =>
+  layout.filter((b) => {
+    if (CORE.has(b.blockType)) return true
+    const plugin = BLOCK_PLUGIN.get(b.blockType)
+    return plugin !== undefined && pluginIds.includes(plugin)
+  })
+
+type Lexical = Parameters<typeof convertLexicalToHTML>[0]['data']
+
+const isLexical = (v: unknown): v is Lexical =>
+  typeof v === 'object' && v !== null && (v as { root?: { type?: string } }).root?.type === 'root'
+
+/** Lexical JSON'ları { html } ile değiştirir (renderer'da Lexical gerekmez; URL'ler temizlenir). */
+export const richTextToHtml = (value: unknown): unknown => {
+  if (isLexical(value)) return { html: convertLexicalToHTML({ data: value }) }
+  if (Array.isArray(value)) return value.map(richTextToHtml)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, richTextToHtml(v)]))
+  }
+  return value
+}
+
+export const normalizeHost = (host: string | null) =>
+  (host ?? '').trim().toLowerCase().replace(/\.$/, '')
+
+const json = (status: number, body: unknown) =>
+  Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+
+const findPage = async (req: PayloadRequest, tenant: Tenant, path: string, preview: string) => {
+  if (preview) {
+    const id = verifyPreviewToken(req.payload.secret, preview)
+    if (!id) return null
+    const page = await req.payload
+      .findByID({ collection: 'pages', id, draft: true, depth: 1, overrideAccess: true, req })
+      .catch(() => null)
+    // Belirteç başka sitenin sayfasını bu alan adında göstermemeli.
+    const owner = page && (typeof page.tenant === 'object' ? page.tenant?.id : page.tenant)
+    return owner === tenant.id ? page : null
+  }
+  const res = await req.payload.find({
+    collection: 'pages',
+    where: {
+      and: [
+        { tenant: { equals: tenant.id } },
+        { path: { equals: path } },
+        { _status: { equals: 'published' } },
+      ],
+    },
+    draft: false,
+    depth: 1,
+    limit: 1,
+    overrideAccess: true,
+    req,
+  })
+  return res.docs[0] ?? null
+}
+
+export const renderEndpoint: Endpoint = {
+  path: '/render',
+  method: 'get',
+  handler: async (req) => {
+    const params = new URL(req.url ?? '', 'http://x').searchParams
+    const host = normalizeHost(params.get('host'))
+    const path = params.get('path') || '/'
+    const preview = params.get('preview') ?? ''
+    if (!host) return json(400, { error: 'host gerekli' })
+
+    const domain = (
+      await req.payload.find({
+        collection: 'domains',
+        where: { hostname: { equals: host } },
+        depth: 2,
+        limit: 1,
+        overrideAccess: true,
+        req,
+      })
+    ).docs[0]
+    const tenant = domain?.tenant as Tenant | undefined
+    if (!tenant || typeof tenant !== 'object' || tenant.status !== 'active') {
+      return json(404, { error: 'Site bulunamadı' })
+    }
+
+    const site = { name: tenant.name, theme: tenant.theme || 'base' }
+    const page: Page | null = await findPage(req, tenant, path, preview)
+    if (!page) return json(404, { site, page: null })
+
+    const plan = tenant.plan as Plan | null | undefined
+    const layout = allowedBlocks(page.layout ?? [], plan?.plugins ?? [])
+    return json(200, {
+      site,
+      page: {
+        title: page.title,
+        path: page.path,
+        updatedAt: page.updatedAt,
+        draft: page._status !== 'published',
+        layout: richTextToHtml(layout),
+      },
+    })
+  },
+}

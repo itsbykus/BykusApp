@@ -13,9 +13,11 @@ import { isSuperAdmin, superAdminField } from './access'
 import { AuditLogs, withAudit } from './collections/AuditLogs'
 import { Domains } from './collections/Domains'
 import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
 import { Plans } from './collections/Plans'
 import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
+import { renderEndpoint } from './render'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -28,6 +30,7 @@ const plugins: Plugin[] = [
     collections: {
       domains: {},
       media: {},
+      pages: {},
       // Eklenti koleksiyonları her zaman kiracıya bağlı.
       ...Object.fromEntries(pluginCollections.map((c) => [c.slug, {}])),
     },
@@ -93,7 +96,17 @@ export default buildConfig({
     supportedLanguages: { tr, en },
     fallbackLanguage: 'tr',
   },
-  collections: withAudit([Users, Tenants, Domains, Plans, Media, AuditLogs, ...pluginCollections]),
+  collections: withAudit([
+    Users,
+    Tenants,
+    Domains,
+    Plans,
+    Pages,
+    Media,
+    AuditLogs,
+    ...pluginCollections,
+  ]),
+  endpoints: [renderEndpoint],
   editor: lexicalEditor(),
   secret,
   // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.

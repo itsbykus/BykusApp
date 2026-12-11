@@ -192,6 +192,9 @@ importers:
       '@bykus/registry':
         specifier: workspace:*
         version: link:../../packages/registry
+      '@bykus/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@payloadcms/db-postgres':
         specifier: 3.96.0
         version: 3.96.0(payload@3.96.0(graphql@16.15.0)(typescript@5.9.3))

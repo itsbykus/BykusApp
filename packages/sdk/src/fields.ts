@@ -33,4 +33,11 @@ export const imageField = (name: string, label: string, required = false): Field
   type: 'upload',
   relationTo: 'media',
   required,
+  // Multi-tenant eklentisi upload alanlarını filtrelemez: görsel yalnızca belgenin kiracısının
+  // medyasından seçilir. Payload bunu kayıtta sunucu tarafında da doğrular.
+  filterOptions: ({ data }) => {
+    const tenant = data?.tenant
+    const id = tenant && typeof tenant === 'object' ? tenant.id : tenant
+    return id ? { tenant: { equals: id } } : false
+  },
 })
