@@ -4,7 +4,7 @@
   "description": "Çok kiracılı site platformu: modüler tema + eklenti, paket sistemi, MCP.",
   "packageManager": "pnpm@12.21.0",
   "engines": {
-    "node": ">=24.22.3"
+    "node": ">=26.13.1"
   },
   "scripts": {
     "dev": "turbo run dev",

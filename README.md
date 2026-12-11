@@ -9,7 +9,7 @@ eklentiler, pakete göre açılan özellikler ve MCP ile yapay zekâ destekli y�
 
 ## Geliştirme
 
-Gereksinim: Node `>=24.22.3`, pnpm 12.
+Gereksinim: Node `>=26.13.1`, pnpm 12.
 
 ```sh
 pnpm install

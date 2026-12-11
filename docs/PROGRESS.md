@@ -2,10 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 1 — Çekirdek platform (başlamadı, "devam" onayı bekleniyor)
-- **Son biten adım:** Faz 0 tamam (0.4 CI yeşil, 2026-12-11)
-- **Sıradaki adım:** 1.1 Node güncelle (>=24.22.3), yerel Postgres yöntemi
-- **Durum:** faz sonu — kullanıcı onayı bekleniyor
+- **Aktif faz:** 1 — Çekirdek platform
+- **Son biten adım:** 1.1 Node 26 LTS, yerel DB = embedded-postgres (PG 18)
+- **Sıradaki adım:** 1.2 apps/platform Payload iskeleti (yarım: dosyalar kopyalandı, config yazılacak)
+- **Durum:** devam ediyor
 
 ## Açık notlar / kararlar
 
