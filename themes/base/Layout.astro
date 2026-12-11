@@ -1,8 +1,13 @@
 ---
-import { type ThemeTokens, tokensToCss } from '@bykus/sdk'
+import { type Link, type Media, type ThemeTokens, tokensToCss } from '@bykus/sdk'
 
 type Props = {
-  site: { name: string }
+  site: {
+    name: string
+    description?: string | null
+    logo?: Media | null
+    menus?: { header: Link[]; footer: Link[] }
+  }
   page: { title: string; path: string; draft: boolean } | null
   tokens: ThemeTokens
 }
@@ -13,6 +18,9 @@ const title = !page
     ? site.name
     : `${page.title} | ${site.name}`
 const year = new Date().getFullYear()
+const header = site.menus?.header ?? []
+const footer = site.menus?.footer ?? []
+const current = (url?: string | null) => (url === page?.path ? 'page' : undefined)
 ---
 
 <!doctype html>
@@ -21,6 +29,7 @@ const year = new Date().getFullYear()
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {site.description && <meta name="description" content={site.description} />}
     <style set:html={tokensToCss(tokens)}></style>
   </head>
   <body>
@@ -28,7 +37,35 @@ const year = new Date().getFullYear()
     <a class="skip" href="#icerik">İçeriğe geç</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">{site.name}</a>
+        <a class="brand" href="/">
+          {
+            site.logo ? (
+              <img
+                src={site.logo.url}
+                alt={site.name}
+                width={site.logo.width ?? undefined}
+                height={site.logo.height ?? undefined}
+              />
+            ) : (
+              site.name
+            )
+          }
+        </a>
+        {
+          header.length > 0 && (
+            <nav aria-label="Ana menü">
+              <ul>
+                {header.map((l) => (
+                  <li>
+                    <a href={l.url} aria-current={current(l.url)}>
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
       </div>
     </header>
     <main id="icerik">
@@ -37,6 +74,19 @@ const year = new Date().getFullYear()
     <footer class="site-footer">
       <div class="wrap">
         <span>© {year} {site.name}</span>
+        {
+          footer.length > 0 && (
+            <nav aria-label="Alt menü">
+              <ul>
+                {footer.map((l) => (
+                  <li>
+                    <a href={l.url}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
       </div>
     </footer>
   </body>
@@ -149,8 +199,33 @@ const year = new Date().getFullYear()
   }
   .site-header .wrap {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
     min-height: 4.5rem;
+    padding-block: 0.75rem;
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    color: inherit;
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .brand img {
+    max-height: 2.75rem;
+    width: auto;
   }
   .brand {
     font-family: var(--font-heading);
@@ -158,6 +233,12 @@ const year = new Date().getFullYear()
     font-weight: 600;
     color: var(--color-text);
     text-decoration: none;
+  }
+  .site-footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
   }
   .site-footer {
     border-top: 1px solid var(--color-line, currentColor);

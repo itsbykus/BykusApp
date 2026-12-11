@@ -73,6 +73,9 @@ themes/<id>/
   Başka hiçbir alanı `set:html` ile basmayın.
 - Layout props: `{ site, page, tokens }`. `page` 404'te `null`. Tokenları `tokensToCss(tokens)` ile
   `<style set:html>` içine yazın; `page.draft` ise taslak şeridi gösterin.
+- `site`: `{ name, theme, description?, logo?, menus?: { header, footer } }`. Menü öğeleri `{ label, url }`
+  (adres platformda doğrulanmış). `description` varsa `<meta name="description">` basın; aktif menü
+  bağlantısına `aria-current="page"` verin.
 - Bileşenler JS göndermez (Astro varsayılanı). İstemci betiği gerekiyorsa önce tartışın: hedef sayfa başı
   JS ≈ 0.
 - Çocuk bileşene verilen `class` için stili `:global(.ad)` ile yazın (Astro stil kapsamı).
@@ -86,12 +89,13 @@ pnpm --filter @bykus/platform seed    # bir kez: demo site
 pnpm --filter @bykus/web dev          # 3. terminal → http://demo.localhost:4321
 ```
 
-Demo sitenin temasını panelden (**Siteler → Lale Kahve → Tema**) değiştirerek yeni temayı görün.
+Demo sitenin temasını panelden (**Site ayarları → Genel → Tema**) değiştirerek yeni temayı görün.
 
 ## Paketlere açma
 
 Tema registry'ye girdikten sonra superadmin panelde **Paketler → İzinli temalar** alanına kimliği yazar;
-kiracının **Tema** alanı da yalnızca registry'deki kimlikleri kabul eder.
+site sahibi **Site ayarları → Tema** alanında yalnızca paketinin izin verdiği temaları seçebilir (temel
+tema her zaman serbest). Paket sonradan daraltılırsa site temel temaya düşer.
 
 ## Kontrol
 

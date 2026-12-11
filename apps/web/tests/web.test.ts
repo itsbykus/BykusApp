@@ -74,6 +74,30 @@ describe('route', () => {
     expect(html).not.toContain('<script')
   })
 
+  it('logo, açıklama ve menüler layout içinde', async () => {
+    stubPlatform(200, {
+      site: {
+        ...site,
+        description: 'Mahalle kahvecisi',
+        logo: { url: '/api/media/file/logo.png', alt: 'Logo', width: 120, height: 40 },
+        menus: {
+          header: [
+            { label: 'Ana sayfa', url: '/' },
+            { label: 'Hakkımızda', url: '/hakkimizda' },
+          ],
+          footer: [{ label: 'KVKK', url: '/kvkk' }],
+        },
+      },
+      page,
+    })
+    const html = await (await render('http://kafe.example.test/')).text()
+    expect(html).toContain('<meta name="description" content="Mahalle kahvecisi">')
+    expect(html).toContain('src="http://localhost:3000/api/media/file/logo.png"')
+    expect(html).toMatch(/<a href="\/" aria-current="page"[^>]*>Ana sayfa<\/a>/)
+    expect(html).toMatch(/<a href="\/hakkimizda"[^>]*>Hakkımızda<\/a>/)
+    expect(html).toMatch(/<a href="\/kvkk"[^>]*>KVKK<\/a>/)
+  })
+
   it('bilinmeyen site: düz 404', async () => {
     stubPlatform(404, { error: 'Site bulunamadı' })
     const res = await render('http://yok.example.test/')

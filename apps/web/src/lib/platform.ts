@@ -1,6 +1,12 @@
-import type { BlockData } from '@bykus/sdk'
+import type { BlockData, Link, Media } from '@bykus/sdk'
 
-export type Site = { name: string; theme: string }
+export type Site = {
+  name: string
+  theme: string
+  description?: string | null
+  logo?: Media | null
+  menus?: { header: Link[]; footer: Link[] }
+}
 
 export type PageData = {
   title: string
@@ -45,7 +51,7 @@ export const fetchRender = async (
   }
   const body = (await res.json()) as Partial<RenderResult>
   return {
-    site: body.site ?? null,
+    site: body.site ? absolutizeMedia(body.site, platformUrl) : null,
     page: body.page ? absolutizeMedia(body.page, platformUrl) : null,
   }
 }

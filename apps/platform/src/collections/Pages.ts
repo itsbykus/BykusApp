@@ -1,13 +1,11 @@
 import { blocks } from '@bykus/registry'
 import type { CollectionConfig, PayloadRequest, TextFieldSingleValidation } from 'payload'
-import { authenticated } from '../access'
+import { authenticated, idOf } from '../access'
 import { purgePageCache } from '../cdn'
 import { createPreviewToken } from '../preview'
 
 // '/' ya da küçük harf/rakam/tire segmentleri: /hakkimizda, /hizmetler/web-tasarim
 const PATH = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/
-
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: unknown }).id : v)
 
 const validatePath: TextFieldSingleValidation = async (value, { data, id, req }) => {
   if (!value || !PATH.test(value)) {

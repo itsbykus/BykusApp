@@ -72,6 +72,7 @@ export interface Config {
     domains: Domain;
     plans: Plan;
     pages: Page;
+    'site-settings': SiteSetting;
     media: Media;
     'audit-logs': AuditLog;
     'payload-kv': PayloadKv;
@@ -86,6 +87,7 @@ export interface Config {
     domains: DomainsSelect<false> | DomainsSelect<true>;
     plans: PlansSelect<false> | PlansSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -172,10 +174,6 @@ export interface Tenant {
   slug: string;
   status: 'active' | 'suspended';
   plan?: (number | null) | Plan;
-  /**
-   * Mevcut: base
-   */
-  theme?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -406,6 +404,39 @@ export interface ContactBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  logo?: (number | null) | Media;
+  /**
+   * Arama motorları ve paylaşımlar için kısa tanıtım.
+   */
+  description?: string | null;
+  /**
+   * Mevcut: base (paketinizin izin verdikleri)
+   */
+  theme?: string | null;
+  headerMenu?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerMenu?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs".
  */
 export interface AuditLog {
@@ -461,6 +492,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'site-settings';
+        value: number | SiteSetting;
       } | null)
     | ({
         relationTo: 'media';
@@ -553,7 +588,6 @@ export interface TenantsSelect<T extends boolean = true> {
   slug?: T;
   status?: T;
   plan?: T;
-  theme?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -747,6 +781,32 @@ export interface ContactBlockSelect<T extends boolean = true> {
   address?: T;
   id?: T;
   blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  tenant?: T;
+  logo?: T;
+  description?: T;
+  theme?: T;
+  headerMenu?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  footerMenu?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

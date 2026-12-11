@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 4 — Müşteri paneli
-- **Son biten adım:** 4.1 canlı önizleme (panel iframe, kayıtta yenilenir), sürüm geri yükleme testleri
-- **Sıradaki adım:** 4.2 Menüler, site ayarları, tema seçimi
+- **Son biten adım:** 4.2 site ayarları (kiracı başına tek kayıt: logo, açıklama, tema, üst/alt menü)
+- **Sıradaki adım:** 4.3 Formlar + gelen mesajlar
 - **Durum:** faz ortası
 
 ## Açık notlar / kararlar
@@ -34,3 +34,6 @@
 - Faz 4.1: otomatik kayıt (autosave) bilinçli kapalı: afterChange taslak/yayın ayırt edemiyor, her
   otomatik kayıt Cloudflare purge çağırırdı. Önizleme betiği (satır içi, yalnızca `?preview=`) Faz 7
   CSP'sinde nonce/hash ister; önizleme sayfası `frame-ancestors` ile platform kökenine açık olmalı.
+- Faz 4.2: tema `tenants.theme`'den `site-settings.theme`'e taşındı (owner seçer, editör değiştiremez).
+  Menüler tek seviye (alt menü yok); gerekirse sonra. Canlıya almadan önce yerel DB'de `tenants.theme`
+  kolonu kalabilir: yerel DB'yi sıfırlamak yeterli.

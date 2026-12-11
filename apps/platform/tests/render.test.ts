@@ -94,7 +94,13 @@ describe('/api/render', () => {
     const res = await render({ host: 'C.Example.Test.', path: '/' })
     expect(res.status).toBe(200)
     expect(res.cache).toBe('no-store')
-    expect(res.body.site).toEqual({ name: 'C Firma', theme: 'base' })
+    expect(res.body.site).toEqual({
+      name: 'C Firma',
+      theme: 'base',
+      description: null,
+      logo: null,
+      menus: { header: [], footer: [] },
+    })
     expect(res.body.page.layout[0]).toMatchObject({ blockType: 'hero', heading: 'Merhaba C' })
     expect(res.body.page.draft).toBe(false)
   })
@@ -107,7 +113,8 @@ describe('/api/render', () => {
   it('yalnız taslak sayfa 404 (site bilgisiyle)', async () => {
     const res = await render({ host: 'c.example.test', path: '/taslak' })
     expect(res.status).toBe(404)
-    expect(res.body).toEqual({ site: { name: 'C Firma', theme: 'base' }, page: null })
+    expect(res.body.site.name).toBe('C Firma')
+    expect(res.body.page).toBeNull()
   })
 
   it('yayındaki sayfanın kaydedilmemiş taslağı ziyaretçiye görünmez', async () => {

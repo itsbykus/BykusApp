@@ -2,7 +2,8 @@ import { plugins } from '@bykus/registry'
 import { coreBlocks } from '@bykus/sdk'
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import type { Endpoint, PayloadRequest } from 'payload'
-import type { Page, Plan, Tenant } from './payload-types'
+import { FALLBACK_THEME, themeAllowed } from './collections/SiteSettings'
+import type { Media, Page, Plan, SiteSetting, Tenant } from './payload-types'
 import { verifyPreviewToken } from './preview'
 
 // Renderer'ın (apps/web) tek veri kaynağı. Ziyaretçiye açık içerik döner; domains ve pages
@@ -42,6 +43,38 @@ export const normalizeHost = (host: string | null) =>
 
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+
+type MenuRow = { label: string; url: string }
+const links = (rows: MenuRow[] | null | undefined) =>
+  (rows ?? []).map(({ label, url }) => ({ label, url }))
+
+/** Tema, logo, açıklama ve menüler. Paketin izin vermediği tema temel temaya düşer. */
+const siteInfo = async (req: PayloadRequest, tenant: Tenant) => {
+  const settings: SiteSetting | undefined = (
+    await req.payload.find({
+      collection: 'site-settings',
+      where: { tenant: { equals: tenant.id } },
+      depth: 1,
+      limit: 1,
+      overrideAccess: true,
+      req,
+    })
+  ).docs[0]
+  const plan = tenant.plan as Plan | null | undefined
+  const theme =
+    settings?.theme && themeAllowed(plan, settings.theme) ? settings.theme : FALLBACK_THEME
+  const logo = settings?.logo as Media | number | null | undefined
+  return {
+    name: tenant.name,
+    theme,
+    description: settings?.description ?? null,
+    logo:
+      logo && typeof logo === 'object' && logo.url
+        ? { url: logo.url, alt: logo.alt, width: logo.width, height: logo.height }
+        : null,
+    menus: { header: links(settings?.headerMenu), footer: links(settings?.footerMenu) },
+  }
+}
 
 const findPage = async (req: PayloadRequest, tenant: Tenant, path: string, preview: string) => {
   if (preview) {
@@ -97,7 +130,7 @@ export const renderEndpoint: Endpoint = {
       return json(404, { error: 'Site bulunamadı' })
     }
 
-    const site = { name: tenant.name, theme: tenant.theme || 'base' }
+    const site = await siteInfo(req, tenant)
     const page: Page | null = await findPage(req, tenant, path, preview)
     if (!page) return json(404, { site, page: null })
 

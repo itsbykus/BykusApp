@@ -15,6 +15,7 @@ import { Domains } from './collections/Domains'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Plans } from './collections/Plans'
+import { SiteSettings } from './collections/SiteSettings'
 import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
 import { renderEndpoint } from './render'
@@ -31,6 +32,7 @@ const plugins: Plugin[] = [
       domains: {},
       media: {},
       pages: {},
+      'site-settings': { isGlobal: true },
       // Eklenti koleksiyonları her zaman kiracıya bağlı.
       ...Object.fromEntries(pluginCollections.map((c) => [c.slug, {}])),
     },
@@ -102,6 +104,7 @@ export default buildConfig({
     Domains,
     Plans,
     Pages,
+    SiteSettings,
     Media,
     AuditLogs,
     ...pluginCollections,

@@ -54,7 +54,7 @@ const plan = await payload.create({
 })
 const tenant = await payload.create({
   collection: 'tenants',
-  data: { name: 'Lale Kahve', slug: 'demo', status: 'active', plan: plan.id, theme: 'base' },
+  data: { name: 'Lale Kahve', slug: 'demo', status: 'active', plan: plan.id },
 })
 await payload.create({
   collection: 'domains',
@@ -193,6 +193,20 @@ await payload.create({
         ),
       },
     ],
+  },
+})
+
+await payload.create({
+  collection: 'site-settings',
+  data: {
+    tenant: tenant.id,
+    theme: 'base',
+    description: 'Mahallede taze kavrulmuş kahve ve sakin bir köşe.',
+    headerMenu: [
+      { label: 'Ana sayfa', url: '/' },
+      { label: 'Hakkımızda', url: '/hakkimizda' },
+    ],
+    footerMenu: [{ label: 'Hakkımızda', url: '/hakkimizda' }],
   },
 })
 
