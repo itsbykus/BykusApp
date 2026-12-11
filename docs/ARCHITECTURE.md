@@ -9,6 +9,11 @@ paketleridir; hangi müşteride hangisinin açık olduğu pakete (plan) göre be
 - Tema/eklenti = repoda kod paketi; push sonrası Coolify deploy. Panelden zip yükleme yok (güvenlik).
 - Panel + API: Payload CMS 3. Müşteri siteleri: Astro.
 - E-ticaret ilk sürümde yok; sonraki fazda eklenti (Shopier/iyzico).
+- Faz 2: paket/kiracıdaki tema-eklenti kimlikleri `text` + registry doğrulaması (select olsaydı Postgres
+  enum'u her yeni tema/eklentide migration isterdi).
+- Faz 2: eklenti koleksiyon/blok slug'ları `<eklenti-id>-` önekli; eklenti koleksiyonları otomatik
+  kiracıya bağlı, erişim kuralı zorunlu, `auth` yasak.
+- Workspace paketleri derlenmeden TS kaynağı olarak tüketilir (`exports` → `.ts`); Turbopack/Vite derler.
 
 ## Yığın
 

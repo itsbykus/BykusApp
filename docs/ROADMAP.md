@@ -26,7 +26,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 - [x] 2.2 Çekirdek blok kütüphanesi (hero, özellikler, galeri, SSS, iletişim, CTA, metin, fiyat)
 - [x] 2.3 `packages/registry` + üretim betiği
 - [x] 2.4 `pnpm new:theme` / `pnpm new:plugin` iskelet komutları
-- [ ] 2.5 `.claude/skills`: yeni-tema, yeni-eklenti; THEME-GUIDE.md, PLUGIN-GUIDE.md
+- [x] 2.5 `.claude/skills`: yeni-tema, yeni-eklenti; THEME-GUIDE.md, PLUGIN-GUIDE.md
 
 ## Faz 3 — Renderer
 

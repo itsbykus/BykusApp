@@ -106,6 +106,10 @@ describe('iskelet komutu', () => {
     const gen = await readFile(path.join(root, 'packages/registry/src/generated.ts'), 'utf8')
     expect(gen).toContain('[theme_koyu]')
     expect(gen).toContain('[plugin_randevu]')
+    const pluginPkg = JSON.parse(
+      await readFile(path.join(root, 'plugins/randevu/package.json'), 'utf8'),
+    )
+    expect(pluginPkg.devDependencies.payload).toBeDefined()
 
     await expect(scaffold(root, 'theme', 'koyu')).rejects.toThrow(/Zaten var/)
     await expect(scaffold(root, 'theme', 'Koyu')).rejects.toThrow(/Geçersiz kimlik/)

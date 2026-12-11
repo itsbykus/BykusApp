@@ -10,7 +10,7 @@ import { generate, ROOT } from './generate.ts'
 // @bykus/sdk ID_PATTERN ile aynı; betik TS kaynağı içe aktarmadan çalışsın diye kopyalandı.
 const ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
-const packageJson = (name: string, entry: string, description: string) =>
+const packageJson = (name: string, entry: string, description: string, devDependencies = {}) =>
   `${JSON.stringify(
     {
       name,
@@ -20,6 +20,7 @@ const packageJson = (name: string, entry: string, description: string) =>
       type: 'module',
       exports: { '.': entry },
       dependencies: { '@bykus/sdk': 'workspace:*' },
+      ...(Object.keys(devDependencies).length ? { devDependencies } : {}),
     },
     null,
     2,
@@ -43,7 +44,10 @@ export default defineTheme({
 `,
   }),
   plugin: (id: string, name: string) => ({
-    'package.json': packageJson(`@bykus/plugin-${id}`, './index.ts', `${name} eklentisi`),
+    'package.json': packageJson(`@bykus/plugin-${id}`, './index.ts', `${name} eklentisi`, {
+      // Yalnızca tipler (Access, CollectionConfig...); çalışma zamanında platformunki kullanılır.
+      payload: '3.96.0',
+    }),
     'index.ts': `import { definePlugin } from '@bykus/sdk'
 
 // Koleksiyon ve blok slug'ları '${id}-' ile başlar; her koleksiyonda read/create/update/delete
