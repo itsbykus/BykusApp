@@ -1,16 +1,26 @@
 import type { CollectionConfig } from 'payload'
+import { authenticated } from '../access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'Medya', plural: 'Medya' },
   access: {
+    // Yayındaki sitelerin görselleri herkese açık.
     read: () => true,
+    create: authenticated,
+    update: authenticated,
+    delete: authenticated,
   },
-  fields: [
-    {
-      name: 'alt',
-      type: 'text',
-      required: true,
-    },
-  ],
-  upload: true,
+  fields: [{ name: 'alt', label: 'Alternatif metin', type: 'text', required: true }],
+  upload: {
+    // SVG bilerek yok: içinde script taşıyabilir (XSS).
+    mimeTypes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/avif',
+      'image/gif',
+      'application/pdf',
+    ],
+  },
 }

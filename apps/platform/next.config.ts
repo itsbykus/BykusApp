@@ -1,7 +1,7 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
-import path from 'path'
-import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
     }
 
     return webpackConfig
+  },
+  async redirects() {
+    return [{ source: '/', destination: '/admin', permanent: false }]
   },
   turbopack: {
     root: path.resolve(dirname),

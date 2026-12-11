@@ -13,12 +13,12 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 ## Faz 1 — Çekirdek platform
 
 - [x] 1.1 Node güncelle, yerel Postgres yöntemi
-- [ ] 1.2 `apps/platform`: Payload 3 + Next.js + Postgres adapter
-- [ ] 1.3 Koleksiyonlar: tenants, domains, users (roller: superadmin/owner/editor), plans
-- [ ] 1.4 Multi-tenant eklentisi + erişim kuralları
-- [ ] 1.5 Medya (R2 / S3 adapter), yükleme tipi/boyut kısıtı
-- [ ] 1.6 Denetim kaydı (audit log)
-- [ ] 1.7 Kiracı izolasyon testleri (A, B'yi göremez)
+- [x] 1.2 `apps/platform`: Payload 3 + Next.js + Postgres adapter
+- [x] 1.3 Koleksiyonlar: tenants, domains, users (roller: superadmin/owner/editor), plans
+- [x] 1.4 Multi-tenant eklentisi + erişim kuralları
+- [x] 1.5 Medya (R2 / S3 adapter), yükleme tipi/boyut kısıtı
+- [x] 1.6 Denetim kaydı (audit log)
+- [x] 1.7 Kiracı izolasyon testleri (A, B'yi göremez)
 
 ## Faz 2 — SDK + registry
 

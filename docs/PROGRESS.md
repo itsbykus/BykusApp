@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 1 — Çekirdek platform
-- **Son biten adım:** 1.1 Node 26 LTS, yerel DB = embedded-postgres (PG 18)
-- **Sıradaki adım:** 1.2 apps/platform Payload iskeleti (yarım: dosyalar kopyalandı, config yazılacak)
+- **Son biten adım:** 1.7 izolasyon testleri (14 test yeşil)
+- **Sıradaki adım:** Faz 1 kapanış: panel duman testi + CI doğrulama
 - **Durum:** devam ediyor
 
 ## Açık notlar / kararlar

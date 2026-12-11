@@ -15,5 +15,8 @@
       "quoteStyle": "single",
       "semicolons": "asNeeded"
     }
+  },
+  "files": {
+    "includes": ["**", "!**/payload-types.ts", "!**/app/(payload)", "!.claude/skills/payload"]
   }
 }

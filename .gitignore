@@ -15,3 +15,9 @@ coverage/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Yerel geliştirme veritabanı ve yüklenen dosyalar
+.data/
+apps/platform/media/
+next-env.d.ts
+*.tsbuildinfo

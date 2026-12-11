@@ -1,34 +1,105 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import path from 'path'
-import { buildConfig } from 'payload'
-import { fileURLToPath } from 'url'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { en } from '@payloadcms/translations/languages/en'
+import { tr } from '@payloadcms/translations/languages/tr'
+import { buildConfig, type Plugin } from 'payload'
 import sharp from 'sharp'
-
-import { Users } from './collections/Users'
+import { isSuperAdmin, superAdminField } from './access'
+import { AuditLogs, withAudit } from './collections/AuditLogs'
+import { Domains } from './collections/Domains'
 import { Media } from './collections/Media'
+import { Plans } from './collections/Plans'
+import { Tenants } from './collections/Tenants'
+import { Users } from './collections/Users'
 
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
+const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-export default buildConfig({
-  admin: {
-    user: Users.slug,
-    importMap: {
-      baseDir: path.resolve(dirname),
+const secret = process.env.PAYLOAD_SECRET
+if (!secret) throw new Error('PAYLOAD_SECRET tanımlı değil (.env.example dosyasına bakın)')
+
+const plugins: Plugin[] = [
+  multiTenantPlugin({
+    tenantsSlug: 'tenants',
+    collections: {
+      domains: {},
+      media: {},
     },
-  },
-  collections: [Users, Media],
-  editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
-  typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
-  },
-  db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
+    userHasAccessToAllTenants: (user) => isSuperAdmin(user),
+    tenantsArrayField: {
+      includeDefaultField: true,
+      // Kullanıcının hangi siteye eklendiğini sadece süper yönetici değiştirir.
+      arrayFieldAccess: { create: superAdminField, update: superAdminField },
+      rowFields: [
+        {
+          name: 'roles',
+          label: 'Site rolü',
+          type: 'select',
+          hasMany: true,
+          required: true,
+          defaultValue: ['editor'],
+          options: [
+            { label: 'Sahip', value: 'owner' },
+            { label: 'Editör', value: 'editor' },
+          ],
+        },
+      ],
+    },
+    i18n: {
+      translations: {
+        tr: {
+          'nav-tenantSelector-label': 'Site seç',
+          'assign-tenant-button-label': 'Siteye ata',
+          'assign-tenant-modal-title': '"{{title}}" ata',
+          'field-assignedTenant-label': 'Atanan site',
+        },
+      },
     },
   }),
+]
+
+// Medya: S3_BUCKET tanımlıysa Cloudflare R2'ye, değilse yerel diske yazılır.
+if (process.env.S3_BUCKET) {
+  plugins.push(
+    s3Storage({
+      collections: { media: true },
+      bucket: process.env.S3_BUCKET,
+      config: {
+        endpoint: process.env.S3_ENDPOINT,
+        region: process.env.S3_REGION || 'auto',
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  )
+}
+
+export default buildConfig({
+  serverURL: process.env.PLATFORM_URL,
+  admin: {
+    user: Users.slug,
+    meta: { titleSuffix: ' — Bykus' },
+    importMap: { baseDir: dirname },
+  },
+  i18n: {
+    supportedLanguages: { tr, en },
+    fallbackLanguage: 'tr',
+  },
+  collections: withAudit([Users, Tenants, Domains, Plans, Media, AuditLogs]),
+  editor: lexicalEditor(),
+  secret,
+  // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.
+  graphQL: { disable: true },
+  upload: { limits: { fileSize: 10 * 1024 * 1024 } },
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URL },
+  }),
   sharp,
-  plugins: [],
+  plugins,
 })
