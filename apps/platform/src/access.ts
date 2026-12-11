@@ -16,6 +16,21 @@ export const tenantRoles = (user: MaybeUser, tenant: unknown): string[] =>
 export const isTenantOwner = (user: MaybeUser, tenant: unknown): boolean =>
   isSuperAdmin(user) || tenantRoles(user, tenant).includes('owner')
 
+/** Kullanıcının sahibi olduğu sitelerin kimlikleri. */
+export const ownedTenantIds = (user: MaybeUser): unknown[] =>
+  (user?.tenants ?? []).filter((t) => t.roles?.includes('owner')).map((t) => idOf(t.tenant))
+
+/**
+ * Owner bir kullanıcıyı yalnızca o kullanıcı tümüyle kendi sitelerinde editörse yönetebilir.
+ * Başka bir sitede rolü olan (ya da sahip olan) hesabı değiştirmek o siteyi ele geçirmek olurdu.
+ */
+export const isManagedEditor = (target: MaybeUser, owned: unknown[]): boolean =>
+  !isSuperAdmin(target) &&
+  Boolean(target?.tenants?.length) &&
+  (target?.tenants ?? []).every(
+    (t) => owned.includes(idOf(t.tenant)) && (t.roles ?? []).every((r) => r === 'editor'),
+  )
+
 export const superAdminOnly: Access = ({ req }) => isSuperAdmin(req.user)
 
 export const superAdminField: FieldAccess = ({ req }) => isSuperAdmin(req.user)

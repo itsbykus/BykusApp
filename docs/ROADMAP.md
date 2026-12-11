@@ -42,7 +42,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 - [x] 4.2 Menüler, site ayarları, tema seçimi
 - [x] 4.3 Formlar + gelen mesajlar
 - [x] 4.4 Paket kısıtlarının panel + API'de uygulanması
-- [ ] 4.5 Owner kendi sitesine editör ekleyebilsin (izolasyon testleriyle)
+- [x] 4.5 Owner kendi sitesine editör ekleyebilsin (izolasyon testleriyle)
 
 ## Faz 5 — MCP sunucusu
 

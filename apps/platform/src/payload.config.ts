@@ -6,9 +6,9 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { tr } from '@payloadcms/translations/languages/tr'
-import { buildConfig, type Plugin } from 'payload'
+import { buildConfig, type FieldAccess, type Plugin } from 'payload'
 import sharp from 'sharp'
-import { isSuperAdmin, superAdminField } from './access'
+import { isSuperAdmin, ownedTenantIds } from './access'
 import { AuditLogs, withAudit } from './collections/AuditLogs'
 import { Domains } from './collections/Domains'
 import { FormSubmissions } from './collections/FormSubmissions'
@@ -26,6 +26,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const secret = process.env.PAYLOAD_SECRET
 if (!secret) throw new Error('PAYLOAD_SECRET tanımlı değil (.env.example dosyasına bakın)')
+
+const ownerOrSuperAdminField: FieldAccess = ({ req }) =>
+  isSuperAdmin(req.user) || ownedTenantIds(req.user).length > 0
 
 const plugins: Plugin[] = [
   multiTenantPlugin({
@@ -54,8 +57,8 @@ const plugins: Plugin[] = [
     },
     tenantsArrayField: {
       includeDefaultField: true,
-      // Kullanıcının hangi siteye eklendiğini sadece süper yönetici değiştirir.
-      arrayFieldAccess: { create: superAdminField, update: superAdminField },
+      // Süper yönetici ve site sahipleri; sahiplerin atamaları Users.guardTenantAssignments'ta denetlenir.
+      arrayFieldAccess: { create: ownerOrSuperAdminField, update: ownerOrSuperAdminField },
       rowFields: [
         {
           name: 'roles',

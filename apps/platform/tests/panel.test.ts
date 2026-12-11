@@ -358,9 +358,29 @@ describe('paket kısıtları', () => {
     await expect(page('/uc')).rejects.toThrow(/sayfa sınırına/)
   })
 
-  it('depolama sınırı aşılamaz', async () => {
-    await upload('bir.png')
+  it('depolama sınırı aşılamaz; kopyalama ve meta alan yazımıyla da', async () => {
+    const first = await upload('bir.png')
     await expect(upload('iki.png')).rejects.toThrow(/depolama sınırı/)
+    await expect(
+      payload.duplicate({
+        collection: 'media',
+        id: first.id,
+        user: as(ownerG),
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow(/depolama sınırı/)
+    const updated = await payload.update({
+      collection: 'media',
+      id: first.id,
+      data: { alt: 'yeni', filesize: 0, filename: 'baska-site.png' },
+      user: as(ownerG),
+      overrideAccess: false,
+    })
+    expect(updated).toMatchObject({
+      alt: 'yeni',
+      filesize: first.filesize,
+      filename: first.filename,
+    })
   })
 
   it('düzenleyicide yalnız paketin blokları; kayıtlı olmayan blok reddedilir', async () => {
@@ -386,5 +406,117 @@ describe('paket kısıtları', () => {
     expect(await access.create({ req: reqE, data: { tenant: tenantE.id } })).toBe(false)
     const reqG = await createLocalReq({ user: as(ownerG) }, payload)
     expect(await access.create({ req: reqG, data: { tenant: tenantG.id } })).toBe(true)
+  })
+})
+
+describe('owner editör yönetimi', () => {
+  const create = (actor: User, tenant: Tenant, roles: ('owner' | 'editor')[], email: string) =>
+    payload.create({
+      collection: 'users',
+      data: {
+        email,
+        password: 'Test-12345!',
+        roles: ['user'],
+        tenants: [{ tenant: tenant.id, roles }],
+      },
+      user: as(actor),
+      overrideAccess: false,
+    })
+
+  it('owner kendi sitesine editör ekler', async () => {
+    const u = await create(ownerE, tenantE, ['editor'], 'yeni-editor@example.test')
+    const fresh = await payload.findByID({ collection: 'users', id: u.id, depth: 0 })
+    expect(fresh.tenants).toEqual([
+      expect.objectContaining({ tenant: tenantE.id, roles: ['editor'] }),
+    ])
+    expect(fresh.roles).toEqual(['user'])
+  })
+
+  it('başka siteye, sahip rolüyle ya da süper yönetici olarak ekleyemez', async () => {
+    await expect(create(ownerE, tenantF, ['editor'], 'x1@example.test')).rejects.toThrow(
+      /kendi sitenize/,
+    )
+    await expect(create(ownerE, tenantE, ['owner'], 'x2@example.test')).rejects.toThrow(
+      /kendi sitenize/,
+    )
+    const s = await payload.create({
+      collection: 'users',
+      data: {
+        email: 'x3@example.test',
+        password: 'Test-12345!',
+        roles: ['superadmin'],
+        tenants: [{ tenant: tenantE.id, roles: ['editor'] }],
+      },
+      user: as(ownerE),
+      overrideAccess: false,
+    })
+    expect(s.roles).toEqual(['user'])
+  })
+
+  it('editör kullanıcı ekleyemez', async () => {
+    await expect(create(editorE, tenantE, ['editor'], 'x4@example.test')).rejects.toThrow()
+  })
+
+  it('owner kendi editörünü düzenler ve siler', async () => {
+    const u = await create(ownerE, tenantE, ['editor'], 'silinecek@example.test')
+    const updated = await payload.update({
+      collection: 'users',
+      id: u.id,
+      data: { name: 'Yeni Ad', password: 'Baska-12345!' },
+      user: as(ownerE),
+      overrideAccess: false,
+    })
+    expect(updated.name).toBe('Yeni Ad')
+    await payload.delete({ collection: 'users', id: u.id, user: as(ownerE), overrideAccess: false })
+    await expect(payload.findByID({ collection: 'users', id: u.id })).rejects.toThrow()
+  })
+
+  it('başka sitede de rolü olan hesabı ele geçiremez', async () => {
+    // E'de editör, F'de sahip: E'nin sahibi bu hesabın şifresini değiştirirse F'yi ele geçirirdi.
+    const both = (
+      await payload.find({ collection: 'users', where: { email: { equals: 'both@example.test' } } })
+    ).docs[0]
+    await expect(
+      payload.update({
+        collection: 'users',
+        id: both.id,
+        data: { password: 'Ele-Gecir-1!' },
+        user: as(ownerE),
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+    await expect(
+      payload.delete({ collection: 'users', id: both.id, user: as(ownerE), overrideAccess: false }),
+    ).rejects.toThrow()
+    await expect(
+      payload.update({
+        collection: 'users',
+        id: ownerF.id,
+        data: { name: 'x' },
+        user: as(ownerE),
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('editör yükseltilemez; owner kendi atamasını değiştiremez', async () => {
+    await expect(
+      payload.update({
+        collection: 'users',
+        id: editorE.id,
+        data: { tenants: [{ tenant: tenantE.id, roles: ['owner'] }] },
+        user: as(ownerE),
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow(/kendi sitenize/)
+    await payload.update({
+      collection: 'users',
+      id: ownerE.id,
+      data: { tenants: [{ tenant: tenantF.id, roles: ['owner'] }] },
+      user: as(ownerE),
+      overrideAccess: false,
+    })
+    const fresh = await payload.findByID({ collection: 'users', id: ownerE.id, depth: 0 })
+    expect(fresh.tenants?.map((t) => t.tenant)).toEqual([tenantE.id])
   })
 })

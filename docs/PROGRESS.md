@@ -2,10 +2,11 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 4 — Müşteri paneli
-- **Son biten adım:** 4.4 paket kısıtları: sayfa sınırı, depolama, eklenti blokları/koleksiyonları (`src/plan.ts`)
-- **Sıradaki adım:** 4.5 Owner kendi sitesine editör ekleyebilsin
-- **Durum:** faz ortası
+- **Aktif faz:** 5 — MCP sunucusu (başlamadı, "devam" onayı bekleniyor)
+- **Son biten adım:** Faz 4 tamam (2026-12-11): canlı önizleme, site ayarları/menüler/tema, iletişim formu,
+  paket kısıtları, owner'ın editör yönetimi
+- **Sıradaki adım:** 5.1 `apps/mcp`: Streamable HTTP, API anahtarları + scope'lar
+- **Durum:** faz sonu — kullanıcı onayı bekleniyor
 
 ## Açık notlar / kararlar
 
@@ -14,7 +15,6 @@
   veri `apps/platform/.data/`). Sonra ayrı terminalde `pnpm --filter @bykus/platform dev` → http://localhost:3000/admin
 - Windows'ta initdb Türkçe locale adıyla bozuluyor → `--locale=C --encoding=UTF8` kullanılıyor.
 - Şema yerelde otomatik push'lanıyor. **Canlıya almadan önce (Faz 9) ilk migration üretilmeli** (`payload migrate:create`).
-- Owner'ın kendi sitesine editör eklemesi bilinçli olarak kapalı; Faz 4'te açılacak.
 - Güvenlik override'ları `pnpm-workspace.yaml`'da (dompurify, happy-dom, esbuild); Payload güncellenince gözden geçir.
 - pnpm 12 yeni sürümleri bekletiyor (minimumReleaseAge); taze Payload sürümleri `pnpm-workspace.yaml`'da istisna.
 - Secret taraması: gitleaks yerine GitHub secret scanning + push protection; CodeQL default setup.
@@ -46,3 +46,9 @@
   adı sınırı (`limits.customDomain`) Faz 9.2'de: platform alt alan adı henüz tanımlı değil. Eklenti
   koleksiyonları panel menüsünde gizlenmiyor (sunucu reddediyor); gizleme eklentiler gelince (Faz 10).
   Depolama hesabı orijinal dosya boyutu; Faz 6 görsel boyutları eklenince türevler de sayılmalı.
+  Sayfa/depolama sınırı yumuşak (say-sonra-yaz; eşzamanlı isteklerle az miktar aşılabilir).
+  Dosyasız medya güncellemesinde `filename/filesize/mimeType/...` kayıtlı değerde sabit.
+- Faz 4.5: owner yalnızca kendi sitelerine, yalnızca editör ekler; yalnızca tümüyle kendi sitelerinde
+  editör olan hesapları düzenler/siler (başka sitede rolü olan hesabı ele geçiremez). Davet e-postası
+  yok (e-posta adaptörü yok): owner ilk şifreyi belirler. Var olan e-postayla ekleme hatası, e-postanın
+  platformda kayıtlı olduğunu belli eder (düşük risk; davet akışıyla Faz 7/8'de).

@@ -54,7 +54,11 @@ export const planBlocks = async ({
 
 const deny = (message: string) => new APIError(message, 403, undefined, true)
 
-/** Yeni sayfa paketin sayfa sınırını aşamaz. */
+/**
+ * Yeni sayfa paketin sayfa sınırını aşamaz.
+ * shortcut: say-sonra-yaz; eşzamanlı isteklerle sınır birkaç sayfa aşılabilir (yumuşak sınır).
+ * Kesin sınır gerekirse kiracı satırını `SELECT ... FOR UPDATE` ile kilitle. Depolama için de geçerli.
+ */
 export const enforcePageLimit: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
   if (operation !== 'create') return data
   const max = (await planOf(req, data.tenant))?.limits?.maxPages
@@ -69,13 +73,25 @@ export const enforcePageLimit: CollectionBeforeChangeHook = async ({ data, opera
   return data
 }
 
-/** Yüklenen dosya paketin depolama sınırını aşamaz. */
+// Dosya sistemi/S3'teki nesneyi tanımlayan alanlar; yalnızca gerçek dosya yüklemesi değiştirir.
+const FILE_META = ['filename', 'filesize', 'mimeType', 'width', 'height', 'url'] as const
+
+/**
+ * Yeni dosya (oluşturma, kopyalama, dosya değişimi) paketin depolama sınırını aşamaz. Dosyasız
+ * güncellemede meta alanlar kayıtlı değerde kalır: `filesize: 0` ile kota, `filename` ile başka
+ * sitenin dosyası hedeflenemez.
+ */
 export const enforceStorageLimit: CollectionBeforeChangeHook = async ({
   data,
+  operation,
   originalDoc,
   req,
 }) => {
-  if (!req.file || typeof data.filesize !== 'number') return data
+  if (operation === 'update' && !req.file && originalDoc) {
+    for (const key of FILE_META) data[key] = originalDoc[key]
+    return data
+  }
+  if (typeof data.filesize !== 'number') return data
   const limitMB = (await planOf(req, data.tenant ?? originalDoc?.tenant))?.limits?.storageMB
   if (limitMB == null) return data
   // shortcut: tüm dosya boyutları çekilip toplanıyor; site başına binlerce dosyada SQL SUM'a geç.

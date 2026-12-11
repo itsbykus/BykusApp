@@ -18,6 +18,13 @@ paketleridir; hangi müşteride hangisinin açık olduğu pakete (plan) göre be
   `domains` herkese açık değildir (alan adı listesi dökülemez). Rich text platformda HTML'e çevrilir.
 - Faz 3: taslak önizleme = platformun imzaladığı süreli belirteç (HMAC, 2 saat); web sırrı bilmez.
 - Faz 3: tema/eklenti bileşenleri `import.meta.glob` ile derlemede toplanır; eksik bileşen temel temadan.
+- Faz 4: site ayarları (`site-settings`, kiracı başına tek kayıt) tema + logo + menüleri taşır; renderer
+  `site` nesnesiyle döner. Tema paketin izin listesinden; izinsizse temel tema.
+- Faz 4: paket kısıtları tek yerde (`apps/platform/src/plan.ts`): sayfa/depolama sınırı, blok listesi
+  (`filterOptions`, kayıtta da doğrulanır), eklenti koleksiyonlarının erişim kapısı.
+- Faz 4: ziyaretçi formu JS'siz HTML formudur: web `/api/form` → platform `/api/forms/submit`; site
+  formdan değil Host'tan belirlenir.
+- Faz 4: kayıtların kiracısı oluşturulduktan sonra yalnızca superadmin tarafından değişir.
 
 ## Yığın
 
