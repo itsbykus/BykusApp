@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.astro/
+.turbo/
+coverage/
+*.log
+
+# Gizli bilgiler: repo public, asla commit'lenmez
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

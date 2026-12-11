@@ -1,0 +1,21 @@
+{
+  "name": "bykusapp",
+  "private": true,
+  "description": "Çok kiracılı site platformu: modüler tema + eklenti, paket sistemi, MCP.",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "turbo": "2.11.14"
+  }
+}
