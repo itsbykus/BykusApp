@@ -2,10 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 0 — Kurulum
-- **Son biten adım:** 0.2 CLAUDE.md + docs
-- **Sıradaki adım:** 0.3 GitHub güvenlik ayarları (secret scanning, push protection, CodeQL) + 0.4 CI doğrulama
-- **Durum:** devam ediyor
+- **Aktif faz:** 1 — Çekirdek platform (başlamadı, "devam" onayı bekleniyor)
+- **Son biten adım:** Faz 0 tamam (0.4 CI yeşil, 2026-12-11)
+- **Sıradaki adım:** 1.1 Node güncelle (>=24.22.3), yerel Postgres yöntemi
+- **Durum:** faz sonu — kullanıcı onayı bekleniyor
 
 ## Açık notlar / kararlar
 

@@ -7,8 +7,8 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 - [x] 0.1 Repo ve monorepo iskeleti (pnpm, Turborepo, Biome, .gitignore, .env.example)
 - [x] 0.2 CLAUDE.md + docs (ROADMAP, PROGRESS, ARCHITECTURE)
-- [ ] 0.3 CI (lint/typecheck/test), Dependabot, GitHub secret scanning + push protection, CodeQL
-- [ ] 0.4 İlk push, CI yeşil doğrulaması
+- [x] 0.3 CI (lint/typecheck/test), Dependabot, GitHub secret scanning + push protection, CodeQL
+- [x] 0.4 İlk push, CI yeşil doğrulaması
 
 ## Faz 1 — Çekirdek platform
 
