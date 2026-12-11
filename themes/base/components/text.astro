@@ -1,0 +1,41 @@
+---
+import type { TextBlockData } from '@bykus/sdk'
+
+type Props = { block: TextBlockData }
+const { block } = Astro.props
+// HTML platformda Lexical'den üretilir: metin kaçışlı, bağlantılar sanitizeUrl'den geçmiş.
+---
+
+<section class="block text">
+  <div class="wrap prose" set:html={block.content?.html ?? ''} />
+</section>
+
+<style>
+  .text {
+    padding-block: calc(var(--space) / 2);
+  }
+  .prose {
+    max-width: var(--measure);
+  }
+  .prose :global(h2) {
+    margin-top: 1.5em;
+  }
+  .prose :global(h3) {
+    margin-top: 1.25em;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25em;
+    margin: 0 0 1em;
+  }
+  .prose :global(li + li) {
+    margin-top: 0.35em;
+  }
+  .prose :global(blockquote) {
+    margin: 1.5em 0;
+    padding-left: 1.25em;
+    border-left: 3px solid var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: 1.1875rem;
+  }
+</style>

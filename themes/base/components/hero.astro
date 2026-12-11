@@ -1,0 +1,69 @@
+---
+import type { HeroBlockData } from '@bykus/sdk'
+import { isMedia } from '@bykus/sdk'
+import Action from '../parts/Action.astro'
+import Image from '../parts/Image.astro'
+
+type Props = { block: HeroBlockData }
+const { block } = Astro.props
+const hasImage = isMedia(block.image)
+---
+
+<section class:list={['block', 'hero', { 'with-image': hasImage }]}>
+  <div class="wrap grid">
+    <div class="copy">
+      <h1>{block.heading}</h1>
+      {block.intro && <p class="lead">{block.intro}</p>}
+      <div class="actions">
+        <Action link={block.primaryAction} />
+        <Action link={block.secondaryAction} variant="secondary" />
+      </div>
+    </div>
+    {hasImage && <Image media={block.image} class="arch" eager />}
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  }
+  .grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .with-image .grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .copy h1 {
+    max-width: 16ch;
+  }
+  .with-image .copy h1 {
+    max-width: 14ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .actions:empty {
+    display: none;
+  }
+  /* Kemer: görselin üstü yarım daire. Temanın tek süsü. */
+  .arch {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 999px 999px var(--radius) var(--radius);
+    background: var(--color-surface, var(--color-line));
+  }
+  @media (max-width: 52rem) {
+    .with-image .grid {
+      grid-template-columns: 1fr;
+    }
+    .arch {
+      max-width: 26rem;
+    }
+  }
+</style>

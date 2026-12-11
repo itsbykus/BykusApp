@@ -103,6 +103,8 @@ describe('iskelet komutu', () => {
     const schema = await readFile(path.join(root, 'themes/koyu/schema.ts'), 'utf8')
     expect(schema).toContain("id: 'koyu'")
     expect(schema).toContain("name: 'Koyu Tema'")
+    const themePkg = JSON.parse(await readFile(path.join(root, 'themes/koyu/package.json'), 'utf8'))
+    expect(themePkg.devDependencies.astro).toMatch(/^[0-9]/)
     const gen = await readFile(path.join(root, 'packages/registry/src/generated.ts'), 'utf8')
     expect(gen).toContain('[theme_koyu]')
     expect(gen).toContain('[plugin_randevu]')

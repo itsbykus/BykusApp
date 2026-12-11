@@ -2,6 +2,7 @@
 // Kullanım: pnpm new:theme <id> [--name "Görünen ad"]
 //           pnpm new:plugin <id> [--name "Görünen ad"]
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { access, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -26,9 +27,16 @@ const packageJson = (name: string, entry: string, description: string, devDepend
     2,
   )}\n`
 
+// Tip/derleme bağımlılıkları uygulamalarla aynı sürümde kalsın.
+const appVersion = (app: string, name: string): string =>
+  JSON.parse(readFileSync(path.join(ROOT, 'apps', app, 'package.json'), 'utf8')).dependencies[name]
+
 const templates = {
   theme: (id: string, name: string) => ({
-    'package.json': packageJson(`@bykus/theme-${id}`, './schema.ts', `${name} teması`),
+    'package.json': packageJson(`@bykus/theme-${id}`, './schema.ts', `${name} teması`, {
+      // components/*.astro ve Layout.astro için tipler; derlemeyi apps/web yapar.
+      astro: appVersion('web', 'astro'),
+    }),
     'schema.ts': `import { defineTheme } from '@bykus/sdk'
 
 export default defineTheme({
@@ -46,7 +54,7 @@ export default defineTheme({
   plugin: (id: string, name: string) => ({
     'package.json': packageJson(`@bykus/plugin-${id}`, './index.ts', `${name} eklentisi`, {
       // Yalnızca tipler (Access, CollectionConfig...); çalışma zamanında platformunki kullanılır.
-      payload: '3.96.0',
+      payload: appVersion('platform', 'payload'),
     }),
     'index.ts': `import { definePlugin } from '@bykus/sdk'
 

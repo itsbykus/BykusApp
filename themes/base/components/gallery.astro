@@ -1,0 +1,51 @@
+---
+import type { GalleryBlockData } from '@bykus/sdk'
+import Image from '../parts/Image.astro'
+
+type Props = { block: GalleryBlockData }
+const { block } = Astro.props
+---
+
+<section class="block">
+  <div class="wrap">
+    {block.heading && <h2>{block.heading}</h2>}
+    <ul class="grid">
+      {
+        (block.images ?? []).map((item) => (
+          <li>
+            <figure>
+              <Image media={item.image} />
+              {item.caption && <figcaption>{item.caption}</figcaption>}
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.25rem;
+  }
+  figure {
+    margin: 0;
+  }
+  figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--color-surface, var(--color-line));
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    color: var(--color-muted, var(--color-text));
+  }
+</style>

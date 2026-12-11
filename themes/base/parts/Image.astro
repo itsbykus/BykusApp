@@ -1,0 +1,21 @@
+---
+import { isMedia } from '@bykus/sdk'
+
+type Props = { media: unknown; sizes?: string; eager?: boolean; class?: string }
+const { media, eager = false, class: className } = Astro.props
+---
+
+{
+  isMedia(media) && (
+    <img
+      class={className}
+      src={media.url}
+      alt={media.alt}
+      width={media.width ?? undefined}
+      height={media.height ?? undefined}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  )
+}

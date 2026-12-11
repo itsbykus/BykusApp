@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@bykus/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "astro": "7.5.0"
   }
 }

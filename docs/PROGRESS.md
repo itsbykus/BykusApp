@@ -5,7 +5,7 @@
 - **Aktif faz:** 3 — Renderer
 - **Son biten adım:** Faz 2 tamam (2026-12-11): sdk + 8 çekirdek blok, registry, iskelet komutları, rehberler
 - **Sıradaki adım:** 3.1 `apps/web`: Astro SSR, Host → kiracı çözümleme
-- **Durum:** yarım: platform tarafı bitti (pages, /api/render, önizleme belirteci, CF purge + testler); sıradaki apps/web
+- **Durum:** yarım: apps/web + temel tema render ediyor (container testleri yeşil); sıradaki seed + tarayıcıda uçtan uca kontrol
 
 ## Açık notlar / kararlar
 

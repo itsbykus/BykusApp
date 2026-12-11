@@ -1,0 +1,51 @@
+---
+// Tüm müşteri sayfaları: Host → site, yol → sayfa, tema → layout + blok bileşenleri.
+import { PLATFORM_URL } from 'astro:env/server'
+import { cacheHeaders, fetchRender, normalizePath } from '../lib/platform'
+import { blockComponent, layoutFor, themeFor } from '../lib/themes'
+
+const path = normalizePath(Astro.url.pathname)
+if (path !== Astro.url.pathname) {
+  return Astro.redirect(`${path}${Astro.url.search}`, 301)
+}
+
+const preview = Astro.url.searchParams.get('preview') ?? undefined
+const { site, page } = await fetchRender(PLATFORM_URL, Astro.url.hostname, path, preview)
+
+const status = page ? 200 : 404
+for (const [name, value] of Object.entries(cacheHeaders(status, Boolean(preview)))) {
+  Astro.response.headers.set(name, value)
+}
+
+if (!site) {
+  return new Response('Site bulunamadı.', {
+    status: 404,
+    headers: {
+      ...cacheHeaders(404, Boolean(preview)),
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
+  })
+}
+
+Astro.response.status = status
+const theme = themeFor(site.theme)
+const Layout = layoutFor(theme.id)
+const blocks = (page?.layout ?? []).flatMap((block) => {
+  const Component = blockComponent(theme.id, block.blockType)
+  return Component ? [{ Component, block }] : []
+})
+---
+
+<Layout site={site} page={page} tokens={theme.tokens}>
+  {
+    page ? (
+      blocks.map(({ Component, block }) => <Component block={block} site={site} />)
+    ) : (
+      <section class="not-found">
+        <h1>Sayfa bulunamadı</h1>
+        <p>Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.</p>
+        <a href="/">Ana sayfaya dön</a>
+      </section>
+    )
+  }
+</Layout>

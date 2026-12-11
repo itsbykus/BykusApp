@@ -1,0 +1,87 @@
+---
+import type { PricingBlockData } from '@bykus/sdk'
+import Action from '../parts/Action.astro'
+
+type Props = { block: PricingBlockData }
+const { block } = Astro.props
+---
+
+<section class="block">
+  <div class="wrap">
+    {block.heading && <h2>{block.heading}</h2>}
+    {block.intro && <p class="lead">{block.intro}</p>}
+    <ul class="plans">
+      {
+        (block.plans ?? []).map((plan) => (
+          <li class:list={{ highlighted: plan.highlighted }}>
+            <h3>{plan.name}</h3>
+            <p class="price">
+              <span class="amount">{plan.price}</span>
+              {plan.period && <span class="period">/ {plan.period}</span>}
+            </p>
+            {plan.features && plan.features.length > 0 && (
+              <ul class="features">
+                {plan.features.map((f) => (
+                  <li>{f}</li>
+                ))}
+              </ul>
+            )}
+            <div class="cta">
+              <Action link={plan.action} variant={plan.highlighted ? 'primary' : 'secondary'} />
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .plans {
+    list-style: none;
+    padding: 0;
+    margin: 3rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+  .plans > li {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    border: 1px solid var(--color-line, currentColor);
+    border-radius: var(--radius);
+  }
+  /* Öne çıkan paket: tek turkuaz vurgu. */
+  .plans > li.highlighted {
+    border: 2px solid var(--color-accent, var(--color-primary));
+    background: color-mix(in srgb, var(--color-accent, var(--color-primary)) 5%, transparent);
+  }
+  .price {
+    margin: 0.25rem 0 1.5rem;
+  }
+  .amount {
+    font-family: var(--font-heading);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .period {
+    color: var(--color-muted, var(--color-text));
+    margin-left: 0.25rem;
+  }
+  .features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    flex: 1;
+  }
+  .features li {
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--color-line, currentColor);
+  }
+  .cta {
+    margin-top: auto;
+  }
+</style>

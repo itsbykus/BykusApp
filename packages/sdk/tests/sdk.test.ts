@@ -1,7 +1,7 @@
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { type Access, buildConfig, type CollectionConfig } from 'payload'
 import { describe, expect, it } from 'vitest'
-import { coreBlocks, defineBlock, definePlugin, defineTheme, isSafeUrl } from '../src'
+import { coreBlocks, defineBlock, definePlugin, defineTheme, isSafeUrl, tokensToCss } from '../src'
 
 const allow: Access = () => true
 const crud = { read: allow, create: allow, update: allow, delete: allow }
@@ -108,5 +108,25 @@ describe('çekirdek bloklar', () => {
       ],
     })
     expect(config.collections.find((c) => c.slug === 'pages')).toBeDefined()
+  })
+})
+
+describe('tokensToCss', () => {
+  const tokens = {
+    colors: { primary: '#123', background: '#fff', text: '#000', onPrimary: 'white' },
+    fonts: { heading: "'Sitka Text', serif", body: 'system-ui' },
+    radius: '0.5rem',
+  }
+
+  it('CSS değişkenlerine çevirir', () => {
+    expect(tokensToCss(tokens)).toBe(
+      ":root{--color-primary:#123;--color-background:#fff;--color-text:#000;--color-on-primary:white;--font-heading:'Sitka Text', serif;--font-body:system-ui;--radius:0.5rem}",
+    )
+  })
+
+  it.each(['red}</style><script>', 'red;background:url(x)', 'a{b}'])('kaçışı reddeder: %s', (v) => {
+    expect(() => tokensToCss({ ...tokens, colors: { ...tokens.colors, primary: v } })).toThrow(
+      /Geçersiz token/,
+    )
   })
 })

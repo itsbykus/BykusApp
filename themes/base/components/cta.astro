@@ -1,0 +1,31 @@
+---
+import type { CtaBlockData } from '@bykus/sdk'
+import Action from '../parts/Action.astro'
+
+type Props = { block: CtaBlockData }
+const { block } = Astro.props
+---
+
+<section class="cta">
+  <div class="wrap">
+    <h2>{block.heading}</h2>
+    {block.intro && <p>{block.intro}</p>}
+    <Action link={block.action} variant="inverse" />
+  </div>
+</section>
+
+<style>
+  .cta {
+    background: var(--color-primary);
+    color: var(--color-on-primary, #fff);
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  }
+  h2 {
+    max-width: 22ch;
+  }
+  p {
+    font-size: 1.1875rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+  }
+</style>

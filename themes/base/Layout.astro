@@ -1,0 +1,173 @@
+---
+import { type ThemeTokens, tokensToCss } from '@bykus/sdk'
+
+type Props = {
+  site: { name: string }
+  page: { title: string; path: string; draft: boolean } | null
+  tokens: ThemeTokens
+}
+const { site, page, tokens } = Astro.props
+const title = !page
+  ? `Sayfa bulunamadı | ${site.name}`
+  : page.path === '/'
+    ? site.name
+    : `${page.title} | ${site.name}`
+const year = new Date().getFullYear()
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <style set:html={tokensToCss(tokens)}></style>
+  </head>
+  <body>
+    {page?.draft && <div class="draft-bar" role="status">Taslak önizleme: bu sürüm henüz yayında değil.</div>}
+    <a class="skip" href="#icerik">İçeriğe geç</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">{site.name}</a>
+      </div>
+    </header>
+    <main id="icerik">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {year} {site.name}</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --space: clamp(4rem, 9vw, 7.5rem);
+    --wrap: 72rem;
+    --measure: 65ch;
+    color-scheme: light;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: 1.0625rem/1.6 var(--font-body);
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.5em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    line-height: 1.05;
+  }
+  h2 {
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+  }
+  h3 {
+    font-size: 1.3125rem;
+  }
+  p {
+    margin: 0 0 1em;
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+  a {
+    color: var(--color-primary);
+    text-underline-offset: 0.18em;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent, var(--color-primary));
+    outline-offset: 3px;
+  }
+  .wrap {
+    width: min(100% - 2.5rem, var(--wrap));
+    margin-inline: auto;
+  }
+  .block {
+    padding-block: var(--space);
+  }
+  .block.tinted {
+    background: var(--color-surface, var(--color-background));
+  }
+  .lead {
+    font-size: 1.1875rem;
+    color: var(--color-muted, var(--color-text));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-text);
+    color: var(--color-background);
+    z-index: 10;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  .draft-bar {
+    background: var(--color-accent, var(--color-primary));
+    color: #fff;
+    text-align: center;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+  }
+  .site-header {
+    border-bottom: 1px solid var(--color-line, currentColor);
+  }
+  .site-header .wrap {
+    display: flex;
+    align-items: center;
+    min-height: 4.5rem;
+  }
+  .brand {
+    font-family: var(--font-heading);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .site-footer {
+    border-top: 1px solid var(--color-line, currentColor);
+    padding-block: 2.5rem;
+    color: var(--color-muted, var(--color-text));
+    font-size: 0.9375rem;
+  }
+  main :global(.not-found) {
+    width: min(100% - 2.5rem, var(--wrap));
+    margin-inline: auto;
+    padding-block: var(--space);
+  }
+</style>
