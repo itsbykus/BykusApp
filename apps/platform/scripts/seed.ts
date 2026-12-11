@@ -81,6 +81,10 @@ await payload.create({
     title: 'Ana sayfa',
     path: '/',
     _status: 'published',
+    seo: {
+      description:
+        'Kadıköy’de her sabah taze kavrulmuş kahve, sakin çalışma masaları ve çekirdek satışı. Örnek demo site.',
+    },
     layout: [
       {
         blockType: 'hero',
@@ -179,6 +183,7 @@ await payload.create({
     title: 'Hakkımızda',
     path: '/hakkimizda',
     _status: 'published',
+    seo: { description: 'Lale Kahve’nin hikâyesi: bir kavurma makinesi, bir sokak, yedi yıl.' },
     layout: [
       {
         blockType: 'hero',
@@ -207,7 +212,23 @@ await payload.create({
       { label: 'Hakkımızda', url: '/hakkimizda' },
     ],
     footerMenu: [{ label: 'Hakkımızda', url: '/hakkimizda' }],
+    business: {
+      type: 'LocalBusiness',
+      phone: '+90 000 000 00 00',
+      email: 'merhaba@example.test',
+      address: {
+        street: 'Örnek Mah. Deneme Sok. No: 1',
+        city: 'Kadıköy',
+        region: 'İstanbul',
+        country: 'TR',
+      },
+    },
   },
+})
+
+await payload.create({
+  collection: 'redirects',
+  data: { tenant: tenant.id, from: '/hikayemiz', to: '/hakkimizda', type: '301' },
 })
 
 payload.logger.info('Demo site hazır: http://demo.localhost:4321')

@@ -387,6 +387,7 @@ describe('paket kısıtları', () => {
     expect(
       storedBytes({ filesize: 100, sizes: { sm: { filesize: 40 }, md: { filesize: null } } }),
     ).toBe(140)
+    expect(storedBytes({ filesize: -5, sizes: { sm: { filesize: -1e9 } } })).toBe(0)
     // Gürültülü 800px görsel: WebP türevi (sm) üretilir. Sınır = orijinal + 1 bayt → türevle aşılır.
     const sharp = (await import('sharp')).default
     const noise = Buffer.from(

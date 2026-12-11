@@ -82,8 +82,9 @@ type Sized = {
 }
 
 /** Dosya + türetilmiş görsel boyutlarının (WebP) toplam baytı. */
+const bytes = (v: unknown) => Math.max(0, Number(v) || 0)
 export const storedBytes = (d: Sized) =>
-  (d.filesize ?? 0) + Object.values(d.sizes ?? {}).reduce((n, s) => n + (s?.filesize ?? 0), 0)
+  bytes(d.filesize) + Object.values(d.sizes ?? {}).reduce((n, s) => n + bytes(s?.filesize), 0)
 
 /**
  * Yeni dosya (oluşturma, kopyalama, dosya değişimi) paketin depolama sınırını aşamaz. Dosyasız
@@ -101,6 +102,8 @@ export const enforceStorageLimit: CollectionBeforeChangeHook = async ({
     return data
   }
   if (typeof data.filesize !== 'number') return data
+  // Türevleri yalnızca sunucu üretir (görseller); başka türde istekten gelen `sizes` yok sayılır.
+  if (!String(data.mimeType ?? '').startsWith('image/')) data.sizes = undefined
   const limitMB = (await planOf(req, data.tenant ?? originalDoc?.tenant))?.limits?.storageMB
   if (limitMB == null) return data
   // shortcut: tüm dosya boyutları çekilip toplanıyor; site başına binlerce dosyada SQL SUM'a geç.

@@ -29,6 +29,14 @@ paketleridir; hangi müşteride hangisinin açık olduğu pakete (plan) göre be
   ve oluşturan kullanıcıya bağlıdır; araçlar o kullanıcı olarak `overrideAccess: false` ile çalışır,
   kapsamlar araç listesini belirler. Ayrıntı: [MCP.md](MCP.md).
 - Faz 5: taslaklar da doğrulanır (`drafts.validate`); renderer ayrıca her `url` alanını `isSafeUrl` ile süzer.
+- Faz 6: SEO saf fonksiyonlarla `packages/seo`'da (panel denetimi tarayıcıda, MCP ve web aynı kodu
+  kullanır). Head etiketleri tema bağımsız: web `SeoHead` bileşenini temanın `<slot name="head" />`
+  yerine basar. Canonical, sitemap ve JSON-LD adresleri sitenin **birincil** alan adına göre.
+- Faz 6: sitemap.xml / robots.txt / llms.txt / `<IndexNow anahtarı>.txt` / og.png web'de üretilir;
+  veri platformun `GET /api/site-index` ve `GET /api/og` uç noktalarından. Yayında bu dosyalar da purge
+  edilir; IndexNow yalnızca `INDEXNOW_ENABLED=true` iken.
+- Faz 6: yönlendirmeler sayfa bulunamayınca uygulanır; 404'ler site başına en fazla 500 yol olarak
+  sayılır (hook'suz yazım, denetim kaydı yok).
 
 ## Yığın
 

@@ -53,11 +53,11 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 6 — SEO / AEO
 
-- [ ] 6.1 `packages/seo`: meta, OG, canonical, hreflang
-- [ ] 6.2 JSON-LD (Organization, LocalBusiness, WebSite, Article, FAQPage, BreadcrumbList)
-- [ ] 6.3 sitemap.xml, robots.txt, llms.txt (kiracı başına)
-- [ ] 6.4 Yönlendirmeler, 404 kaydı, IndexNow, otomatik OG görseli
-- [ ] 6.5 Panelde SEO denetimi, Lighthouse CI bütçesi
+- [x] 6.1 `packages/seo`: meta, OG, canonical, hreflang
+- [x] 6.2 JSON-LD (Organization, LocalBusiness, WebSite, Article, FAQPage, BreadcrumbList)
+- [x] 6.3 sitemap.xml, robots.txt, llms.txt (kiracı başına)
+- [x] 6.4 Yönlendirmeler, 404 kaydı, IndexNow, otomatik OG görseli
+- [x] 6.5 Panelde SEO denetimi, Lighthouse CI bütçesi
 
 ## Faz 7 — Güvenlik sertleştirme
 

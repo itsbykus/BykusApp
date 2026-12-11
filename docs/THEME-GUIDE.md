@@ -73,9 +73,12 @@ themes/<id>/
   Başka hiçbir alanı `set:html` ile basmayın.
 - Layout props: `{ site, page, tokens }`. `page` 404'te `null`. Tokenları `tokensToCss(tokens)` ile
   `<style set:html>` içine yazın; `page.draft` ise taslak şeridi gösterin.
-- `site`: `{ name, theme, description?, logo?, menus?: { header, footer } }`. Menü öğeleri `{ label, url }`
-  (adres platformda doğrulanmış). `description` varsa `<meta name="description">` basın; aktif menü
-  bağlantısına `aria-current="page"` verin.
+- `site`: `{ name, theme, description?, logo?, menus?: { header, footer }, ... }`. Menü öğeleri
+  `{ label, url }` (adres platformda doğrulanmış). Aktif menü bağlantısına `aria-current="page"` verin.
+- **`<head>` içinde `<slot name="head" />` zorunlu** (registry testi denetler). Başlık, meta açıklama,
+  canonical, hreflang, Open Graph ve JSON-LD buradan gelir (`@bykus/seo`); temada `<title>` yazmayın.
+- Görsellerde `srcSet(media)` (`@bykus/sdk`) ile WebP boyutlarını `srcset` olarak verin; `sizes`
+  niteliğini blok düzenine göre yazın (örnek: `themes/base/parts/Image.astro`).
 - Bileşenler JS göndermez (Astro varsayılanı). İstemci betiği gerekiyorsa önce tartışın: hedef sayfa başı
   JS ≈ 0.
 - Çocuk bileşene verilen `class` için stili `:global(.ad)` ile yazın (Astro stil kapsamı).

@@ -2,10 +2,11 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 6 — SEO / AEO (kullanıcı: Faz 6 bitene kadar durma)
-- **Son biten adım:** Faz 5 tamam (2026-12-11): apps/mcp, API anahtarları + kapsamlar, 18 araç, duman testi
-- **Sıradaki adım:** 6.1 `packages/seo`: meta, OG, canonical, hreflang
-- **Durum:** faz ortası
+- **Aktif faz:** 7 — Güvenlik sertleştirme (başlamadı, "devam" onayı bekleniyor)
+- **Son biten adım:** Faz 6 tamam (2026-12-11): packages/seo, JSON-LD, sitemap/robots/llms.txt,
+  yönlendirme, 404 kaydı, IndexNow, OG görseli, panel/MCP SEO denetimi, WebP srcset, Lighthouse CI
+- **Sıradaki adım:** 7.1 2FA (TOTP)
+- **Durum:** faz sonu — kullanıcı onayı bekleniyor
 
 ## Açık notlar / kararlar
 
@@ -27,7 +28,6 @@
   `CLOUDFLARE_ZONE_ID` + `CLOUDFLARE_API_TOKEN` ile. Tema deploy'unda tam purge da Faz 9'da.
 - Faz 3: önizleme bağlantısı `*.localhost` için `http://<host>:4321` (shortcut, Faz 9'da env'e taşı).
 - Faz 3: astro 7.5.0 ve @astrojs/node 11.2.0 taze sürüm; pnpm `minimumReleaseAgeExclude`'a ekledi.
-- Faz 3: görsel boyutları/AVIF-WebP (Media `imageSizes`) henüz yok; Faz 6 performans/Lighthouse ile.
 - Faz 3: sayfa içi çapa (#bolum) ve menüler yok; menüler Faz 4.2.
 - Faz 4.1: otomatik kayıt (autosave) bilinçli kapalı: afterChange taslak/yayın ayırt edemiyor, her
   otomatik kayıt Cloudflare purge çağırırdı. Önizleme betiği (satır içi, yalnızca `?preview=`) Faz 7
@@ -56,3 +56,9 @@
   (eklentiler Faz 10). MCP'de hız sınırı Faz 7.3. Gerçek Claude Code istemcisiyle elle bağlanılmadı;
   `pnpm --filter @bykus/mcp smoke` SDK istemcisiyle gerçek süreci test ediyor (bkz. docs/MCP.md).
 - Faz 5: gömülü PG'de `io_method=sync` (Windows'ta sahipsiz io_worker süreçleri ve EBUSY bitti).
+- Faz 6: hreflang şimdilik tek dil (tr + x-default); çok dil Faz 10. OG görseli sistem fontlarıyla
+  çizilir: Faz 9 sunucu imajında font paketi (ör. fonts-dejavu) olmalı. Lighthouse bütçesi sahte platform
+  verisiyle (apps/web/lighthouse) koşar: perf 0.96, a11y 1, SEO 1, LCP ~0.9 sn, ~19 KB, JS 0.
+  Yeni görsel yüklemesi WebP türevleri üretir (sm/md/lg); eski kayıtlar için yeniden üretim yok
+  (yerel/demo verisi). Medya kotası türevleri de sayar. Seed'e SEO/işletme verisi + örnek yönlendirme eklendi (geçici DB'de çalıştırıldı).
+- Faz 6: turbo `typecheck`/`test` artık `^build`'e bağlı değil (CI'da gereksiz Next build kalktı).
