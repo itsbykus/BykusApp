@@ -13,13 +13,13 @@ Anahtar, oluşturan kullanıcının yetkileriyle çalışır (editör anahtarı 
 göremez). Kullanıcı siteden çıkarılınca, site askıya alınınca ya da süre dolunca anahtar çalışmaz.
 Anahtarı yalnızca kendi kullanıcısı üretebilir; site sahibi sitedeki anahtarları silebilir.
 
-| Kapsam            | Araçlar                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------- |
+| Kapsam            | Araçlar                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
 | `content:read`    | site_info, list_pages, get_page, get_settings, list_media, list_themes, list_blocks, seo_audit |
-| `content:write`   | create_page, update_page, add_block, update_block, remove_block (hep taslak)        |
-| `content:publish` | publish_page, unpublish_page, delete_page                                           |
-| `settings:write`  | update_settings, update_menus                                                       |
-| `media:write`     | upload_media (base64, en fazla 10 MB)                                               |
+| `content:write`   | create_page, update_page, add_block, update_block, remove_block (hep taslak)                   |
+| `content:publish` | publish_page, unpublish_page, delete_page                                                      |
+| `settings:write`  | update_settings, update_menus                                                                  |
+| `media:write`     | upload_media (base64, en fazla 10 MB)                                                          |
 
 Kapsamı olmayan araç listelenmez. Paket kısıtları (sayfa/depolama sınırı, izinli bloklar ve temalar)
 panelle aynı kodla uygulanır. Rich text alanları Markdown olarak yazılır ve okunur.

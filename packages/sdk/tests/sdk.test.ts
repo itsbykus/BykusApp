@@ -1,7 +1,15 @@
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { type Access, buildConfig, type CollectionConfig } from 'payload'
 import { describe, expect, it } from 'vitest'
-import { coreBlocks, defineBlock, definePlugin, defineTheme, isSafeUrl, tokensToCss } from '../src'
+import {
+  coreBlocks,
+  defineBlock,
+  definePlugin,
+  defineTheme,
+  isSafeUrl,
+  srcSet,
+  tokensToCss,
+} from '../src'
 
 const allow: Access = () => true
 const crud = { read: allow, create: allow, update: allow, delete: allow }
@@ -128,5 +136,21 @@ describe('tokensToCss', () => {
     expect(() => tokensToCss({ ...tokens, colors: { ...tokens.colors, primary: v } })).toThrow(
       /Geçersiz token/,
     )
+  })
+})
+
+describe('srcSet', () => {
+  it('WebP boyutlarını genişliğe göre sıralar; boyut yoksa undefined', () => {
+    const media = {
+      url: '/a.jpg',
+      alt: 'a',
+      sizes: {
+        lg: { url: '/a-1600.webp', width: 1600 },
+        sm: { url: '/a-640.webp', width: 640 },
+        md: { url: null, width: null },
+      },
+    }
+    expect(srcSet(media)).toBe('/a-640.webp 640w, /a-1600.webp 1600w')
+    expect(srcSet({ url: '/a.jpg', alt: 'a' })).toBeUndefined()
   })
 })

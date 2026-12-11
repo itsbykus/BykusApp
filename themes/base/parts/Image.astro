@@ -1,8 +1,14 @@
 ---
-import { isMedia } from '@bykus/sdk'
+import { isMedia, srcSet } from '@bykus/sdk'
 
 type Props = { media: unknown; sizes?: string; eager?: boolean; class?: string }
-const { media, eager = false, class: className } = Astro.props
+const {
+  media,
+  sizes = '(min-width: 72rem) 36rem, 100vw',
+  eager = false,
+  class: className,
+} = Astro.props
+const srcset = isMedia(media) ? srcSet(media) : undefined
 ---
 
 {
@@ -10,6 +16,8 @@ const { media, eager = false, class: className } = Astro.props
     <img
       class={className}
       src={media.url}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
       alt={media.alt}
       width={media.width ?? undefined}
       height={media.height ?? undefined}

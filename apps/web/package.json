@@ -9,7 +9,8 @@
     "build": "astro build",
     "start": "node dist/server/entry.mjs",
     "typecheck": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lighthouse": "npx --yes @lhci/cli@0.17.0 autorun"
   },
   "dependencies": {
     "@astrojs/node": "11.2.0",

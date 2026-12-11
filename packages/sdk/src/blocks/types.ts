@@ -6,6 +6,16 @@ export type Media = {
   alt: string
   width?: number | null
   height?: number | null
+  /** Platformun ürettiği WebP boyutları (sm 640, md 1024, lg 1600); küçük görselde boş olabilir. */
+  sizes?: Record<string, { url?: string | null; width?: number | null } | undefined> | null
+}
+
+/** `srcset` değeri: WebP boyutları, genişliğe göre sıralı. Boyut yoksa undefined. */
+export const srcSet = (media: Media) => {
+  const entries = Object.values(media.sizes ?? {})
+    .filter((s): s is { url: string; width: number } => Boolean(s?.url && s.width))
+    .sort((a, b) => a.width - b.width)
+  return entries.length ? entries.map((s) => `${s.url} ${s.width}w`).join(', ') : undefined
 }
 
 export type Link = { label?: string | null; url?: string | null }

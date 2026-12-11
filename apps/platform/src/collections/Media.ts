@@ -15,6 +15,12 @@ export const Media: CollectionConfig = {
   hooks: { beforeChange: [enforceStorageLimit] },
   fields: [{ name: 'alt', label: 'Alternatif metin', type: 'text', required: true }],
   upload: {
+    // Görseller için WebP boyutları (srcset). shortcut: türev dosyalar depolama kotasına sayılmıyor.
+    imageSizes: [
+      { name: 'sm', width: 640, formatOptions: { format: 'webp', options: { quality: 78 } } },
+      { name: 'md', width: 1024, formatOptions: { format: 'webp', options: { quality: 78 } } },
+      { name: 'lg', width: 1600, formatOptions: { format: 'webp', options: { quality: 78 } } },
+    ],
     // SVG bilerek yok: içinde script taşıyabilir (XSS).
     mimeTypes: [
       'image/jpeg',

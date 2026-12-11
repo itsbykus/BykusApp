@@ -14,7 +14,13 @@ import { GET as robots } from '../src/pages/robots.txt'
 import { GET as sitemap } from '../src/pages/sitemap.xml'
 
 const site = { name: 'Örnek Kafe', theme: 'base' }
-const media = { url: '/api/media/file/kafe.jpg', alt: 'Kafe', width: 800, height: 1000 }
+const media = {
+  url: '/api/media/file/kafe.jpg',
+  alt: 'Kafe',
+  width: 800,
+  height: 1000,
+  sizes: { sm: { url: '/api/media/file/kafe-640x800.webp', width: 640 } },
+}
 
 const page = {
   title: 'Ana sayfa',
@@ -78,6 +84,7 @@ describe('route', () => {
     expect(html).toContain('href="tel:+900000"')
     expect(html).toContain('href="tel:+900000000000"')
     expect(html).toContain('src="http://localhost:3000/api/media/file/kafe.jpg"')
+    expect(html).toContain('srcset="http://localhost:3000/api/media/file/kafe-640x800.webp 640w"')
     expect(html).not.toContain('bilinmeyen-blok')
     // Çalıştırılabilir JS yok; yalnızca JSON-LD veri blokları.
     expect(html).not.toMatch(/<script(?! type="application\/ld\+json")/)
