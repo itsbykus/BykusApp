@@ -1,7 +1,8 @@
 // Yerel geliştirme için demo site: http://demo.localhost:4321
 // Kullanım: pnpm --filter @bykus/platform seed   (DB açık olmalı: pnpm --filter @bykus/platform db)
 // İçerik hayalidir; gerçek müşteri verisi eklemeyin (repo public).
-import { getPayload } from 'payload'
+import { randomBytes } from 'node:crypto'
+import { getPayload, type Payload } from 'payload'
 import sharp from 'sharp'
 import config from '../src/payload.config'
 
@@ -9,8 +10,35 @@ if (process.env.NODE_ENV === 'production') throw new Error('seed üretimde çal�
 
 const payload = await getPayload({ config })
 
+/**
+ * Yerel giriş hesapları (yoksa): süper yönetici ve demo site sahibi. Şifre rastgele üretilir ve yalnızca
+ * konsola yazılır; e-postalar örnek alan adında (gerçek kişi yok).
+ */
+const ensureUsers = async (p: Payload, tenantId: number) => {
+  const accounts = [
+    { email: 'admin@example.test', roles: ['superadmin' as const], tenants: [] },
+    {
+      email: 'sahip@example.test',
+      roles: ['user' as const],
+      tenants: [{ tenant: tenantId, roles: ['owner' as const] }],
+    },
+  ]
+  for (const a of accounts) {
+    const found = await p.find({
+      collection: 'users',
+      where: { email: { equals: a.email } },
+      limit: 1,
+    })
+    if (found.docs.length) continue
+    const password = randomBytes(9).toString('base64url')
+    await p.create({ collection: 'users', data: { ...a, password } })
+    p.logger.info(`Giriş: ${a.email} / ${password}  (http://localhost:3000/admin)`)
+  }
+}
+
 const existing = await payload.find({ collection: 'tenants', where: { slug: { equals: 'demo' } } })
 if (existing.docs.length) {
+  await ensureUsers(payload, existing.docs[0].id)
   payload.logger.info('Demo site zaten var: http://demo.localhost:4321')
   process.exit(0)
 }
@@ -230,6 +258,8 @@ await payload.create({
   collection: 'redirects',
   data: { tenant: tenant.id, from: '/hikayemiz', to: '/hakkimizda', type: '301' },
 })
+
+await ensureUsers(payload, tenant.id)
 
 payload.logger.info('Demo site hazır: http://demo.localhost:4321')
 process.exit(0)

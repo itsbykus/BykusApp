@@ -62,3 +62,9 @@
   Yeni görsel yüklemesi WebP türevleri üretir (sm/md/lg); eski kayıtlar için yeniden üretim yok
   (yerel/demo verisi). Medya kotası türevleri de sayar. Seed'e SEO/işletme verisi + örnek yönlendirme eklendi (geçici DB'de çalıştırıldı).
 - Faz 6: turbo `typecheck`/`test` artık `^build`'e bağlı değil (CI'da gereksiz Next build kalktı).
+- 2026-12-11 (faz sonrası düzeltmeler): yerel DB sıfırlandı (eskisi `apps/platform/.data/postgres-yedek-20261211`,
+  gerekmiyorsa silinebilir) ve seed çalıştı. Seed artık yerel giriş hesapları açar (`admin@example.test`
+  süper yönetici, `sahip@example.test` demo sahibi; şifre rastgele, yalnızca konsolda). Panel tarayıcıda
+  denendi: SEO denetimi ve "Yeni anahtar üret" çalışıyor; üretilen anahtarla MCP `site_info` döndü.
+  `apps/mcp/.env` platformun DB/secret değerleriyle oluşturuldu. Dependabot css-what uyarıları
+  `pnpm-workspace.yaml` override'ıyla (>=8.1.0) kapandı; svgo ile uyum denendi.

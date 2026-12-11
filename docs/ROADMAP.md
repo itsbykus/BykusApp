@@ -63,7 +63,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 - [ ] 7.1 2FA (TOTP)
 - [ ] 7.2 CSP (nonce) + güvenlik başlıkları
-- [ ] 7.3 Rate limit + Turnstile
+- [ ] 7.3 Rate limit + Turnstile (form, giriş ve MCP uç noktası dahil)
 - [ ] 7.4 Yedekleme (pg_dump → R2) + geri yükleme testi
 - [ ] 7.5 Güvenlik incelemesi
 
@@ -71,11 +71,13 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 - [ ] 8.1 Müşteri/paket yönetim ekranları
 - [ ] 8.2 Impersonate (denetim kaydıyla)
+- [ ] 8.4 Superadmin (platform geneli) MCP anahtarı: siteler arası araçlar, ayrı kapsam
 - [ ] 8.3 Platformun kendi landing sitesi (kiracı olarak)
 
 ## Faz 9 — Canlıya alma
 
-- [ ] 9.1 İlk migration + Hetzner/Coolify servisleri (platform, web, mcp, postgres)
+- [ ] 9.1 İlk migration + Hetzner/Coolify servisleri (platform, web, mcp, postgres); platform imajına
+      font paketi (OG görseli, ör. fonts-dejavu-core), canlıda `INDEXNOW_ENABLED=true`
 - [ ] 9.2 Cloudflare for SaaS: müşteri alan adları + SSL
 - [ ] 9.3 İzleme ve uyarılar
 - [ ] 9.4 İlk gerçek müşteri sitesi
