@@ -34,6 +34,8 @@ const blocks = (page?.layout ?? []).flatMap((block) => {
   const Component = blockComponent(theme.id, block.blockType)
   return Component ? [{ Component, block }] : []
 })
+// Panelin canlı önizlemesi (iframe) kaydedince 'payload-document-event' gönderir: taslağı yeniden çek.
+const platformOrigin = new URL(PLATFORM_URL).origin
 ---
 
 <Layout site={site} page={page} tokens={theme.tokens}>
@@ -46,6 +48,20 @@ const blocks = (page?.layout ?? []).flatMap((block) => {
         <p>Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.</p>
         <a href="/">Ana sayfaya dön</a>
       </section>
+    )
+  }
+  {
+    preview && (
+      <script is:inline define:vars={{ platformOrigin }}>
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'payload-live-preview', ready: true }, platformOrigin)
+        }
+        window.addEventListener('message', (e) => {
+          if (e.origin === platformOrigin && e.data?.type === 'payload-document-event') {
+            location.reload()
+          }
+        })
+      </script>
     )
   }
 </Layout>

@@ -1,5 +1,5 @@
 import { blocks } from '@bykus/registry'
-import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import type { CollectionConfig, PayloadRequest, TextFieldSingleValidation } from 'payload'
 import { authenticated } from '../access'
 import { purgePageCache } from '../cdn'
 import { createPreviewToken } from '../preview'
@@ -38,25 +38,41 @@ const validatePath: TextFieldSingleValidation = async (value, { data, id, req })
 const siteOrigin = (hostname: string) =>
   hostname.endsWith('.localhost') ? `http://${hostname}:4321` : `https://${hostname}`
 
+/** Sayfanın sitedeki taslak önizleme adresi (2 saatlik belirteçle); alan adı yoksa null. */
+const previewUrl = async (
+  doc: { id?: unknown; tenant?: unknown; path?: unknown },
+  req: PayloadRequest,
+) => {
+  if (typeof doc.id !== 'number' || typeof doc.path !== 'string' || !doc.tenant) return null
+  const domains = await req.payload.find({
+    collection: 'domains',
+    where: { tenant: { equals: idOf(doc.tenant) } },
+    sort: '-primary',
+    limit: 1,
+    depth: 0,
+    req,
+  })
+  const host = domains.docs[0]?.hostname
+  if (!host) return null
+  const token = createPreviewToken(req.payload.secret, doc.id)
+  return `${siteOrigin(host)}${doc.path}?preview=${encodeURIComponent(token)}`
+}
+
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'Sayfa', plural: 'Sayfalar' },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'path', '_status', 'updatedAt'],
-    preview: async (doc, { req }) => {
-      const domains = await req.payload.find({
-        collection: 'domains',
-        where: { tenant: { equals: idOf(doc.tenant) } },
-        sort: '-primary',
-        limit: 1,
-        depth: 0,
-        req,
-      })
-      const host = domains.docs[0]?.hostname
-      if (!host || typeof doc.id !== 'number') return null
-      const token = createPreviewToken(req.payload.secret, doc.id)
-      return `${siteOrigin(host)}${doc.path}?preview=${encodeURIComponent(token)}`
+    preview: (doc, { req }) => previewUrl(doc, req),
+    // Düzenleyicinin yanında site önizlemesi; kaydedince iframe yenilenir (apps/web önizleme betiği).
+    livePreview: {
+      url: ({ data, req }) => previewUrl(data, req),
+      breakpoints: [
+        { name: 'mobile', label: 'Mobil', width: 390, height: 844 },
+        { name: 'tablet', label: 'Tablet', width: 820, height: 1180 },
+        { name: 'desktop', label: 'Masaüstü', width: 1440, height: 900 },
+      ],
     },
   },
   versions: { drafts: true, maxPerDoc: 50 },

@@ -71,6 +71,7 @@ describe('route', () => {
     expect(html).toContain('href="tel:+900000000000"')
     expect(html).toContain('src="http://localhost:3000/api/media/file/kafe.jpg"')
     expect(html).not.toContain('bilinmeyen-blok')
+    expect(html).not.toContain('<script')
   })
 
   it('bilinmeyen site: düz 404', async () => {
@@ -95,7 +96,11 @@ describe('route', () => {
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get('preview')).toBe('abc.123.sig')
     expect(res.headers.get('cache-control')).toBe('private, no-store')
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
-    expect(await res.text()).toContain('Taslak önizleme')
+    const html = await res.text()
+    expect(html).toContain('Taslak önizleme')
+    // Canlı önizleme yenileme betiği yalnızca önizlemede, yalnızca platform kökenine güvenir.
+    expect(html).toContain('payload-document-event')
+    expect(html).toContain('"http://localhost:3000"')
   })
 
   it('sondaki eğik çizgi kalıcı yönlendirilir', async () => {

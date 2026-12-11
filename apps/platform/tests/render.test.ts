@@ -245,6 +245,74 @@ describe('panel önizleme bağlantısı', () => {
       String(home.id),
     )
   })
+
+  it('canlı önizleme aynı adresi kullanır; kaydedilmemiş belge için yok', async () => {
+    const req = await createLocalReq({}, payload)
+    const live = Pages.admin?.livePreview?.url as (a: object) => Promise<string | null>
+    const url = await live({ data: { id: home.id, tenant: tenantC.id, path: '/' }, req })
+    expect(url).toMatch(/^https:\/\/c\.example\.test\/\?preview=/)
+    expect(await live({ data: { tenant: tenantC.id, path: '/' }, req })).toBeNull()
+  })
+})
+
+describe('sürümler', () => {
+  it('editör taslak kaydeder ve eski sürümü geri yükler; başka site sürümleri görmez', async () => {
+    const editorC = await payload.create({
+      collection: 'users',
+      data: {
+        email: 'editor-c@example.test',
+        password: 'Test-12345!',
+        roles: ['user'],
+        tenants: [{ tenant: tenantC.id, roles: ['editor'] }],
+      },
+    })
+    const page = await payload.create({
+      collection: 'pages',
+      data: { tenant: tenantC.id, title: 'Sürüm 1', path: '/surum', _status: 'published' },
+      user: as(editorC),
+      overrideAccess: false,
+    })
+    await payload.update({
+      collection: 'pages',
+      id: page.id,
+      data: { title: 'Sürüm 2' },
+      draft: true,
+      user: as(editorC),
+      overrideAccess: false,
+    })
+    const versions = await payload.findVersions({
+      collection: 'pages',
+      where: { parent: { equals: page.id } },
+      sort: 'createdAt',
+      user: as(editorC),
+      overrideAccess: false,
+    })
+    expect(versions.docs.map((v) => v.version.title)).toEqual(['Sürüm 1', 'Sürüm 2'])
+
+    const leaked = await payload.findVersions({
+      collection: 'pages',
+      where: { parent: { equals: page.id } },
+      user: as(ownerD),
+      overrideAccess: false,
+    })
+    expect(leaked.docs).toEqual([])
+
+    const restored = await payload.restoreVersion({
+      collection: 'pages',
+      id: versions.docs[0].id,
+      user: as(editorC),
+      overrideAccess: false,
+    })
+    expect(restored.title).toBe('Sürüm 1')
+    await expect(
+      payload.restoreVersion({
+        collection: 'pages',
+        id: versions.docs[0].id,
+        user: as(ownerD),
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+  })
 })
 
 describe('yardımcılar', () => {

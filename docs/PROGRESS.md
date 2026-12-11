@@ -2,10 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 4 — Müşteri paneli (başlamadı, "devam" onayı bekleniyor)
-- **Son biten adım:** Faz 3 tamam (2026-12-11): pages + /api/render, apps/web (Astro 7), önizleme, CDN purge, temel tema
-- **Sıradaki adım:** 4.1 Blok sayfa düzenleyici, sürümler/taslak
-- **Durum:** faz sonu — kullanıcı onayı bekleniyor
+- **Aktif faz:** 4 — Müşteri paneli
+- **Son biten adım:** 4.1 canlı önizleme (panel iframe, kayıtta yenilenir), sürüm geri yükleme testleri
+- **Sıradaki adım:** 4.2 Menüler, site ayarları, tema seçimi
+- **Durum:** faz ortası
 
 ## Açık notlar / kararlar
 
@@ -31,3 +31,6 @@
 - Faz 3: astro 7.5.0 ve @astrojs/node 11.2.0 taze sürüm; pnpm `minimumReleaseAgeExclude`'a ekledi.
 - Faz 3: görsel boyutları/AVIF-WebP (Media `imageSizes`) henüz yok; Faz 6 performans/Lighthouse ile.
 - Faz 3: sayfa içi çapa (#bolum) ve menüler yok; menüler Faz 4.2.
+- Faz 4.1: otomatik kayıt (autosave) bilinçli kapalı: afterChange taslak/yayın ayırt edemiyor, her
+  otomatik kayıt Cloudflare purge çağırırdı. Önizleme betiği (satır içi, yalnızca `?preview=`) Faz 7
+  CSP'sinde nonce/hash ister; önizleme sayfası `frame-ancestors` ile platform kökenine açık olmalı.

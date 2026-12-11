@@ -38,7 +38,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 4 — Müşteri paneli
 
-- [ ] 4.1 Blok sayfa düzenleyici, sürümler/taslak
+- [x] 4.1 Blok sayfa düzenleyici, sürümler/taslak
 - [ ] 4.2 Menüler, site ayarları, tema seçimi
 - [ ] 4.3 Formlar + gelen mesajlar
 - [ ] 4.4 Paket kısıtlarının panel + API'de uygulanması
