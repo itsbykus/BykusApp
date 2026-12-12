@@ -2,10 +2,11 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 7 — Güvenlik sertleştirme
-- **Son biten adım:** 7.4 Yedekleme + geri yükleme testi (2026-12-12)
-- **Sıradaki adım:** 7.5 Güvenlik incelemesi
-- **Durum:** faz ortası
+- **Aktif faz:** 8 — Superadmin + landing
+- **Son biten adım:** Faz 7 tamam (2026-12-12): 2FA, CSP + başlıklar, hız sınırı + Turnstile,
+  yedekleme + CI'da geri yükleme testi, güvenlik incelemesi
+- **Sıradaki adım:** 8.1 Müşteri/paket yönetim ekranları
+- **Durum:** faz başı (kullanıcı onayı önceden verildi: "Faz 8 bitene kadar durma")
 
 ## Açık notlar / kararlar
 
@@ -104,3 +105,9 @@
   döküm/geri yükleme testi CI'da (PGDG postgresql-client-18, `PG_BIN`); yerelde atlanır. **Faz 9:**
   platform imajına postgresql-client-18, Coolify zamanlanmış görevi (gece), medya bucket'ından ayrı özel
   bucket. R2'ye gerçek yükleme yapılmadı (bucket/anahtar yok); S3 çağrıları sahte istemciyle test edildi.
+- Faz 7.5 inceleme: düzeltilen — medya kayıtları anonim listelenebiliyordu (dosyalar açık kaldı),
+  oturum çerezi https'te Secure değildi; her commit'teki otomatik güvenlik incelemesinin 2FA/IP bulguları
+  (kaba kuvvet sayacı, atomik kod tüketimi, IP başlığı güveni) giderildi. Kontrol edilip sorun bulunmayan:
+  alan adları yalnızca süper yönetici, yönlendirme hedefi doğrulaması, dış istekler sabit adreslere (SSRF
+  yok), MCP araçları kullanıcı erişimiyle, önizleme belirteci siteye bağlı, site dizini yalnızca yayındaki
+  sayfalar, `pnpm audit --prod` temiz. Kalanlar SECURITY.md "Bilinen sınırlar".
