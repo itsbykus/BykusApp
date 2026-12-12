@@ -6,8 +6,9 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Medya', plural: 'Medya' },
   access: {
-    // Yayındaki sitelerin görselleri herkese açık.
-    read: () => true,
+    // Dosyalar (/api/media/file/...) yayındaki siteler için herkese açık; kayıt listesi ve meta veri
+    // yalnızca giriş yapmış kullanıcılara (çoklu kiracı eklentisi kendi siteleriyle sınırlar).
+    read: ({ req, isReadingStaticFile }) => Boolean(req.user) || Boolean(isReadingStaticFile),
     create: authenticated,
     update: authenticated,
     delete: authenticated,

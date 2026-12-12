@@ -120,6 +120,15 @@ describe('kiracı izolasyonu', () => {
     expect(doc.id).toBeDefined()
   })
 
+  it('anonim istek medya kayıtlarını listeleyemez, dosya erişimi açık', async () => {
+    const { Media } = await import('@/collections/Media')
+    const read = Media.access?.read
+    const anon = { req: { user: null } } as never
+    await expect(payload.find({ collection: 'media', overrideAccess: false })).rejects.toThrow()
+    expect(await read?.(anon)).toBe(false)
+    expect(await read?.({ req: { user: null }, isReadingStaticFile: true } as never)).toBe(true)
+  })
+
   it('SVG yüklenemez', async () => {
     const svg = Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',

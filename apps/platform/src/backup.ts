@@ -83,7 +83,16 @@ export const dumpDatabase = (databaseUrl: string, file: string) =>
 export const restoreDatabase = (databaseUrl: string, file: string) =>
   runPg(
     'pg_restore',
-    ['--clean', '--if-exists', '--no-owner', '--no-acl', '--single-transaction', file],
+    [
+      '--clean',
+      '--if-exists',
+      '--no-owner',
+      '--no-acl',
+      '--single-transaction',
+      // pg_restore hedefi PGDATABASE'ten almaz; yalnızca ad (şifre ortamda).
+      `--dbname=${decodeURIComponent(new URL(databaseUrl).pathname.slice(1))}`,
+      file,
+    ],
     databaseUrl,
   )
 
