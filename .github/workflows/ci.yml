@@ -40,13 +40,15 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     env:
-      PLATFORM_URL: http://localhost:3000
+      PLATFORM_URL: http://platform:3000
       SERVICE_PASSWORD_POSTGRES: ci-only-postgres
       SERVICE_PASSWORD_64_PAYLOAD: ci-only-payload-secret
     steps:
       - uses: actions/checkout@v7
       - run: docker compose up -d --build --wait --wait-timeout 300
       - run: docker compose exec -T platform sh -c '"$PG_BIN/pg_dump" --version && fc-list | grep -qi dejavu'
+      # Bilinmeyen alan adı: web platformun render uç noktasına gider, 404 döner (500 değil).
+      - run: docker compose exec -T web node -e "fetch('http://127.0.0.1:4321/').then(r=>{console.log(r.status);process.exit(r.status===404?0:1)})"
       - if: failure()
         run: docker compose logs --tail 200
 

@@ -71,7 +71,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:4321/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))",
+          "fetch('http://127.0.0.1:4321/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
         ]
       interval: 15s
       timeout: 5s
