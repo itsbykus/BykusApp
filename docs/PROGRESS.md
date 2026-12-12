@@ -5,9 +5,11 @@
 - **Aktif faz:** 9 — Canlıya alma
 - **Son biten adım:** Faz 8 tamam (2026-12-12): müşteri ekranı + tek adımda yeni müşteri, impersonate
   (denetim kaydıyla), platform geneli MCP anahtarı, tanıtım sitesi (kiracı olarak)
-- **Sıradaki adım:** 9.1 kalan: Coolify'da kaynağı oluşturup ilk deploy (kullanıcı kararları bekleniyor)
-- **Durum:** yarım: 9.1 repo tarafı bitti (migration, Dockerfile, compose, CI docker işi, DEPLOY.md);
-  sunucu/alan adı/R2 kararları kullanıcıda
+- **Sıradaki adım:** 9.1 kalan: mevcut Coolify sunucusunda kaynak + ilk deploy (bykus.app), sonra 9.2
+  Cloudflare kurulumu (DNS, fallback origin, Traefik catch-all), 9.3 dış izleme
+- **Durum:** yarım: repo tarafı bitti (9.1 migration/Docker/compose/CI, 9.2 özel hostname kodu, 9.3
+  /api/health). Canlı kurulum `.env.deploy` anahtarlarını bekliyor (izin sistemi `~/.secrets` okumayı
+  engelliyor; kullanıcı kopyalayacak)
 
 ## Açık notlar / kararlar
 
@@ -138,3 +140,12 @@
   web'in `PLATFORM_URL`'i panelin dış adresi (medya adresleri onunla tamamlanıyor). Yerelde Docker yok:
   CI `docker` işi compose'u boş DB ile kaldırıp doğruluyor. Gizli dosyaya (`~/.secrets`) erişim bu
   oturumda reddedildi: Coolify/Hetzner/Cloudflare işlemleri kullanıcı onayı/erişimiyle.
+- 2026-12-12 kararlar (kullanıcı): mevcut Coolify sunucusu, alan adı `bykus.app` (Cloudflare'de),
+  kurulumu Claude yapar, özel alan adları panelden otomatik. Plan: panel.bykus.app, sites.bykus.app
+  (fallback origin + web), mcp.bykus.app, tanıtım bykus.app, müşteri alt alan adları *.bykus.app.
+- Faz 9.2 (kod): `custom-hostnames.ts` Domains kancaları. `PLATFORM_DOMAIN` altı/`*.localhost` özel
+  değil; özel alan adı paket `limits.customDomain` ister, Cloudflare'de hostname açılır (ssl http/dv),
+  değişince önce yenisi sonra eskisi, silinince kaldırılır; Cloudflare hatasında kayıt yapılmaz; durum
+  her kayıtta yenilenir. Yeni müşteri işlemi geri alınırsa hostname Cloudflare'de sahipsiz kalabilir
+  (shortcut). Turnstile 10 hostname sınırı kararı hâlâ açık (Turnstile şimdilik kapalı kalabilir).
+- Faz 9.3 (kod): platform `/api/health` (DB yoklar, 503), web `/api/health`, mcp `/health`.
