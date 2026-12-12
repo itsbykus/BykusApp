@@ -5,6 +5,22 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   trailingSlash: 'never',
+  // CSP: sayfalar CDN'de önbelleklenir, bu yüzden nonce değil hash. Astro işlediği betik/stillerin
+  // özetini <meta> CSP'ye yazar; elle eklenen satır içi içerik sayfada insert*Hash ile eklenir.
+  // frame-ancestors <meta>'da geçmez: başlıkta (lib/platform.ts cacheHeaders).
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: https:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+    },
+  },
   env: {
     schema: {
       // Platform API'si (apps/platform). Medya URL'leri de buna göre tamamlanır.

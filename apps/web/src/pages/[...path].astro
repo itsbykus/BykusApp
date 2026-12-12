@@ -1,6 +1,8 @@
 ---
-// Tüm müşteri sayfaları: Host → site, yol → sayfa, tema → layout + blok bileşenleri.
 import { PLATFORM_URL } from 'astro:env/server'
+// Tüm müşteri sayfaları: Host → site, yol → sayfa, tema → layout + blok bileşenleri.
+import { createHash } from 'node:crypto'
+import { tokensToCss } from '@bykus/sdk'
 import SeoHead from '../components/SeoHead.astro'
 import { cacheHeaders, fetchRender, normalizePath, siteOrigin } from '../lib/platform'
 import { blockComponent, layoutFor, themeFor } from '../lib/themes'
@@ -45,6 +47,21 @@ const blocks = (page?.layout ?? []).flatMap((block) => {
 })
 // Panelin canlı önizlemesi (iframe) kaydedince 'payload-document-event' gönderir: taslağı yeniden çek.
 const platformOrigin = new URL(PLATFORM_URL).origin
+const PREVIEW_SCRIPT = `const origin = document.currentScript.dataset.origin
+if (window.parent !== window) {
+  window.parent.postMessage({ type: 'payload-live-preview', ready: true }, origin)
+}
+window.addEventListener('message', (e) => {
+  if (e.origin === origin && e.data?.type === 'payload-document-event') location.reload()
+})`
+
+// CSP (astro.config.mjs): Astro'nun işlemediği satır içi içeriğin özetleri. Tema Layout'u tokenları
+// tokensToCss(tokens) ile <style set:html> içine yazar (THEME-GUIDE). Önizleme yalnızca panelde çerçevelenir.
+const sha256 = (text: string): `sha256-${string}` =>
+  `sha256-${createHash('sha256').update(text).digest('base64')}`
+Astro.csp?.insertStyleHash(sha256(tokensToCss(theme.tokens)))
+if (preview) Astro.csp?.insertScriptHash(sha256(PREVIEW_SCRIPT))
+Astro.csp?.insertDirective(`frame-ancestors ${preview ? platformOrigin : "'self'"}`)
 ---
 
 <Layout site={site} page={page} tokens={theme.tokens}>
@@ -68,16 +85,7 @@ const platformOrigin = new URL(PLATFORM_URL).origin
   }
   {
     preview && (
-      <script is:inline define:vars={{ platformOrigin }}>
-        if (window.parent !== window) {
-          window.parent.postMessage({ type: 'payload-live-preview', ready: true }, platformOrigin)
-        }
-        window.addEventListener('message', (e) => {
-          if (e.origin === platformOrigin && e.data?.type === 'payload-document-event') {
-            location.reload()
-          }
-        })
-      </script>
+      <script is:inline data-origin={platformOrigin} set:html={PREVIEW_SCRIPT} />
     )
   }
 </Layout>
