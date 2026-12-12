@@ -6,7 +6,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { tr } from '@payloadcms/translations/languages/tr'
-import { buildConfig, type FieldAccess, type Plugin } from 'payload'
+import { buildConfig, type Endpoint, type FieldAccess, type Plugin } from 'payload'
 import sharp from 'sharp'
 import { isSuperAdmin, ownedTenantIds } from './access'
 import { ApiKeys } from './collections/ApiKeys'
@@ -32,6 +32,22 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const secret = process.env.PAYLOAD_SECRET
 if (!secret) throw new Error('PAYLOAD_SECRET tanımlı değil (.env.example dosyasına bakın)')
+
+// İzleme/konteyner sağlık kontrolü: veritabanına gerçekten ulaşılıyor mu (içerik döndürmez).
+export const healthEndpoint: Endpoint = {
+  path: '/health',
+  method: 'get',
+  handler: async (req) => {
+    const ok = await req.payload.count({ collection: 'plans', overrideAccess: true, req }).then(
+      () => true,
+      () => false,
+    )
+    return new Response(ok ? 'ok' : 'db', {
+      status: ok ? 200 : 503,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  },
+}
 
 const ownerOrSuperAdminField: FieldAccess = ({ req }) =>
   isSuperAdmin(req.user) || ownedTenantIds(req.user).length > 0
@@ -154,7 +170,14 @@ export default buildConfig({
     AuditLogs,
     ...gatedPluginCollections,
   ]),
-  endpoints: [renderEndpoint, siteIndexEndpoint, ogEndpoint, formSubmitEndpoint, onboardEndpoint],
+  endpoints: [
+    healthEndpoint,
+    renderEndpoint,
+    siteIndexEndpoint,
+    ogEndpoint,
+    formSubmitEndpoint,
+    onboardEndpoint,
+  ],
   editor: lexicalEditor(),
   secret,
   // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.
