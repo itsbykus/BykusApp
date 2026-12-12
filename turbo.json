@@ -6,7 +6,9 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "typecheck": {},
-    "test": {},
+    "test": {
+      "passThroughEnv": ["PG_BIN"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

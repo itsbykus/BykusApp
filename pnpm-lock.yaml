@@ -233,6 +233,9 @@ importers:
 
   apps/platform:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: 3.1188.0
+        version: 3.1188.0
       '@bykus/registry':
         specifier: workspace:*
         version: link:../../packages/registry

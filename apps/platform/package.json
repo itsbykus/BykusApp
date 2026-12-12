@@ -13,9 +13,12 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "typecheck": "tsc --noEmit",
     "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
-    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts"
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
+    "backup": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/backup.ts",
+    "restore": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/restore.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1188.0",
     "@bykus/registry": "workspace:*",
     "@bykus/sdk": "workspace:*",
     "@bykus/seo": "workspace:*",
