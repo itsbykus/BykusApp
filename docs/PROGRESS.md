@@ -88,9 +88,11 @@
 - Faz 7.3 için not: 2FA kapatma denemeleri atomik SQL sayaçla; giriş yolu Payload'ın kilidini kullanıyor
   (eşzamanlı istek selinde yarış Payload'ın kendisinde de var) → `/api/users/login` IP hız sınırı şart.
 - Faz 7.3: hız sınırı bellek içi (`@bykus/sdk` createRateLimiter; shortcut: yatay ölçekte paylaşılmaz).
-  İstemci IP: `CF-Connecting-IP`, yoksa son `X-Forwarded-For`; ikisi de yoksa (yerel, Local API) sınır yok.
-  **Faz 9: sunucular yalnızca Cloudflare IP'lerinden erişilebilir olmalı**, yoksa CF-Connecting-IP taklit
-  edilir. Sınırlar: giriş 20/10 dk, şifre unuttum 5/saat, şifre sıfırlama 10/10 dk (IP); form web'de 5/10 dk
+  İstemci IP yalnızca güvenilen başlıktan (`CLIENT_IP_HEADER`, varsayılan son `X-Forwarded-For` girdisi).
+  **Faz 9: Cloudflare arkasında `CLIENT_IP_HEADER=cf-connecting-ip` + sunucular yalnızca Cloudflare
+  IP'lerinden erişilebilir** (yoksa başlık taklit edilir; X-Forwarded-For'un son girdisi CF IP'si olur).
+  Başlık yoksa: platform giriş sınırı uygulanmaz (Local API/yerel), form ortak sayaca, web soket adresine,
+  MCP soket adresine düşer. Platform form sınırı site kimliğiyle anahtarlı. Sınırlar: giriş 20/10 dk, şifre unuttum 5/saat, şifre sıfırlama 10/10 dk (IP); form web'de 5/10 dk
   (ziyaretçi IP), platformda 30/10 dk (IP+site); MCP 300/dk IP, 120/dk anahtar. Turnstile yalnızca iletişim
   formunda, `TURNSTILE_SECRET_KEY` (platform) + `TURNSTILE_SITE_KEY` (web) ile açılır; doğrulama platformda
   (uç nokta herkese açık). **Turnstile ücretsiz planda widget başına en çok 10 hostname**: müşteri alan

@@ -3,16 +3,27 @@
 type HeaderGetter = { get(name: string): string | null }
 
 /**
- * İstemci IP'si: Cloudflare'in `CF-Connecting-IP` başlığı, yoksa bizim ters vekilin (Traefik)
- * eklediği son `X-Forwarded-For` girdisi. İkisi de yoksa (yerel geliştirme, Local API) null.
- * Not: CF-Connecting-IP'ye güvenmek için sunucu yalnızca Cloudflare'den erişilebilir olmalı (Faz 9).
+ * İstemci IP'si, güvenilen başlıktan (dağıtım ayarı `CLIENT_IP_HEADER`):
+ * - varsayılan `x-forwarded-for`: bizim ters vekilin (Traefik) eklediği SON girdi; istemcinin
+ *   yazdığı önceki girdiler yok sayılır.
+ * - `cf-connecting-ip`: yalnızca sunucu yalnızca Cloudflare'den erişilebilirse (Faz 9 güvenlik
+ *   duvarı), aksi halde taklit edilir.
+ * Başlık yoksa (yerel geliştirme, Local API) null.
  */
-export const clientIp = (headers: HeaderGetter): string | null =>
-  headers.get('cf-connecting-ip')?.trim() ||
-  headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
-  null
+export const clientIp = (
+  headers: HeaderGetter,
+  trusted = process.env.CLIENT_IP_HEADER || 'x-forwarded-for',
+): string | null => {
+  const value = headers.get(trusted.toLowerCase())
+  return (
+    (trusted.toLowerCase() === 'x-forwarded-for' ? value?.split(',').at(-1) : value)?.trim() || null
+  )
+}
 
-const MAX_KEYS = 10_000
+// Sayaç sayısı tavanı. Doluysa önce süresi bitenler, sonra en eskiler düşer: kapanmak (herkesi
+// reddetmek) tek saldırganın tüm siteyi kilitlemesine izin verirdi; bu kadar çok IP'si olan saldırgan
+// zaten IP başına sınırın kat kat fazlasını alır.
+const MAX_KEYS = 50_000
 
 /**
  * Sabit pencereli hız sınırı: anahtar başına `windowMs` içinde en çok `limit` istek. İzinliyse true.

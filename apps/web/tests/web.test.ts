@@ -168,7 +168,7 @@ describe('iletişim formu', () => {
     const request = new Request(url, {
       method: 'POST',
       body: new URLSearchParams(fields),
-      headers: ip ? { 'cf-connecting-ip': ip } : {},
+      headers: ip ? { 'x-forwarded-for': ip } : {},
     })
     // biome-ignore lint/suspicious/noExplicitAny: testte yalnızca request ve url kullanılıyor
     return formPost({ request, url } as any)

@@ -167,12 +167,12 @@ describe('güvenlik yardımcıları', () => {
     expect(allow('a', 1000)).toBe(true)
   })
 
-  it('istemci IP: önce CF-Connecting-IP, sonra son X-Forwarded-For girdisi', () => {
+  it('istemci IP yalnızca güvenilen başlıktan; X-Forwarded-For için son girdi', () => {
     const h = (o: Record<string, string>) => new Headers(o)
-    expect(clientIp(h({ 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '9.9.9.9' }))).toBe(
-      '1.1.1.1',
-    )
-    expect(clientIp(h({ 'x-forwarded-for': '6.6.6.6, 2.2.2.2' }))).toBe('2.2.2.2')
+    const both = h({ 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '6.6.6.6, 2.2.2.2' })
+    expect(clientIp(both, 'x-forwarded-for')).toBe('2.2.2.2')
+    expect(clientIp(both, 'cf-connecting-ip')).toBe('1.1.1.1')
+    expect(clientIp(h({ 'cf-connecting-ip': '1.1.1.1' }), 'x-forwarded-for')).toBeNull()
     expect(clientIp(h({}))).toBeNull()
   })
 })

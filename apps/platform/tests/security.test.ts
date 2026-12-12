@@ -16,8 +16,10 @@ describe('panel CSP', () => {
 })
 
 describe('hız sınırı ve Turnstile', () => {
+  // Site araması sahte: aktif site 1 (sınır siteden sonra uygulanır).
+  const payload = { find: async () => ({ docs: [{ tenant: { id: 1, status: 'active' } }] }) }
   const fakeReq = (body: unknown, ip: string) =>
-    ({ json: async () => body, headers: new Headers({ 'cf-connecting-ip': ip }) }) as never
+    ({ json: async () => body, headers: new Headers({ 'x-forwarded-for': ip }), payload }) as never
 
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -54,7 +56,7 @@ describe('hız sınırı ve Turnstile', () => {
       hook?.({
         args: {},
         operation: 'login',
-        req: { headers: new Headers(ip ? { 'cf-connecting-ip': ip } : {}) },
+        req: { headers: new Headers(ip ? { 'x-forwarded-for': ip } : {}) },
       } as never)
     for (let i = 0; i < 20; i++) await run('5.5.5.5')
     await expect(Promise.resolve().then(() => run('5.5.5.5'))).rejects.toThrow(/Çok fazla/)

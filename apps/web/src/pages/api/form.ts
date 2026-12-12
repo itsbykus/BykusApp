@@ -8,12 +8,12 @@ import { returnPath, submitForm } from '../../lib/forms'
 // Ziyaretçi IP'si başına; platform ayrıca IP + site başına sınırlar.
 const allow = createRateLimiter(5, 10 * 60_000)
 
-export const POST: APIRoute = async ({ request, url }) => {
+export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   const form = await request.formData().catch(() => null)
   const path = returnPath(form?.get('path'))
-  const ip = clientIp(request.headers)
-  const ok =
-    form && (!ip || allow(ip)) ? await submitForm(PLATFORM_URL, url.hostname, path, form) : false
+  // Başlık yoksa soket adresi; o da yoksa ortak sayaç (sınır atlanmaz).
+  const ip = clientIp(request.headers) ?? clientAddress ?? 'bilinmiyor'
+  const ok = form && allow(ip) ? await submitForm(PLATFORM_URL, url.hostname, path, form) : false
   return new Response(null, {
     status: 303,
     headers: {
