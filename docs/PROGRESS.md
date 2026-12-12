@@ -2,10 +2,11 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 8 — Superadmin + landing
-- **Son biten adım:** 8.4 Platform geneli MCP anahtarı (2026-12-12)
-- **Sıradaki adım:** 8.3 Platformun kendi landing sitesi (kiracı olarak)
-- **Durum:** faz ortası (kullanıcı onayı önceden verildi: "Faz 8 bitene kadar durma")
+- **Aktif faz:** 9 — Canlıya alma (başlamadı, "devam" onayı bekleniyor)
+- **Son biten adım:** Faz 8 tamam (2026-12-12): müşteri ekranı + tek adımda yeni müşteri, impersonate
+  (denetim kaydıyla), platform geneli MCP anahtarı, tanıtım sitesi (kiracı olarak)
+- **Sıradaki adım:** 9.1 İlk migration + Hetzner/Coolify servisleri
+- **Durum:** faz sonu — kullanıcı onayı bekleniyor
 
 ## Açık notlar / kararlar
 
@@ -123,3 +124,8 @@
 - Faz 8.4: `platform-keys` koleksiyonu (yalnızca süper yönetici, kiracısız, `bka_`), MCP'de ayrı araç
   seti (`apps/mcp/src/platform.ts`): list_sites, list_plans, create_site, set_site_status, set_site_plan.
   Siteler arası içerik düzenleme bilinçli olarak yok (site anahtarıyla). Ayrıntı: docs/MCP.md.
+- Faz 8.3: tanıtım sitesi `bykus` kiracısı (`pnpm --filter @bykus/platform landing`, bir kez; içerik sonra
+  panelden). `Platform` paketi tüm temalar. Alan adı `LANDING_HOST` (yerelde bykus.localhost:4321).
+  Fiyat yazılmadı (ticari karar); KVKK/gizlilik sayfası yok (metin kullanıcıdan gelmeli). İletişim
+  formu mesajları platform kiracısının "Gelen mesajlar"ına düşer. Yerel DB'ye kuruldu, tarayıcıda denendi.
+  Faz 9'da canlı alan adıyla bir kez çalıştırılmalı.
