@@ -122,7 +122,11 @@ export default buildConfig({
     components: {
       views: {
         login: { Component: '/components/LoginView#LoginView' },
-        customers: { Component: '/components/CustomersView#CustomersView', path: '/musteriler' },
+        customers: {
+          Component: '/components/CustomersView#CustomersView',
+          path: '/musteriler',
+          meta: { title: 'Müşteriler' },
+        },
       },
       afterNavLinks: ['/components/CustomersNavLink#CustomersNavLink'],
       header: ['/components/ImpersonationBanner#ImpersonationBanner'],
