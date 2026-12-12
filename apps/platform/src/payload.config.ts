@@ -163,6 +163,8 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL },
+    // Yerelde şema otomatik push'lanır; canlıda (NODE_ENV=production) yalnızca `payload migrate`.
+    migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,
   plugins,

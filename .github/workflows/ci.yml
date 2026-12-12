@@ -36,6 +36,20 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  # Canlı imajları derler ve docker-compose.yml'i boş veritabanıyla ayağa kaldırır (migration + sağlık).
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      PLATFORM_URL: http://localhost:3000
+      SERVICE_PASSWORD_POSTGRES: ci-only-postgres
+      SERVICE_PASSWORD_64_PAYLOAD: ci-only-payload-secret
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - run: docker compose exec -T platform sh -c '"$PG_BIN/pg_dump" --version && fc-list | grep -qi dejavu'
+      - if: failure()
+        run: docker compose logs --tail 200
+
   # Örnek sitenin performans/erişilebilirlik/SEO bütçesi (apps/web/lighthouserc.json).
   lighthouse:
     runs-on: ubuntu-latest

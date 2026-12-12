@@ -1,0 +1,116 @@
+# Canlı ortam: Coolify "Docker Compose" kaynağı (bkz. docs/DEPLOY.md).
+# Gizli değerler Coolify panelinde girilir; SERVICE_PASSWORD_* değerlerini Coolify bir kez üretir.
+# Alan adları Coolify'da servis başına: platform:3000 (panel), web:4321 (müşteri siteleri), mcp:3100.
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bykus
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: bykus
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bykus -d bykus"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  platform:
+    build: { context: ., target: platform }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://bykus:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/bykus
+      PAYLOAD_SECRET: ${SERVICE_PASSWORD_64_PAYLOAD}
+      PLATFORM_URL: ${PLATFORM_URL:?}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      CLOUDFLARE_ZONE_ID: ${CLOUDFLARE_ZONE_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      INDEXNOW_ENABLED: ${INDEXNOW_ENABLED:-true}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      BACKUP_BUCKET: ${BACKUP_BUCKET:-}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      LANDING_HOST: ${LANDING_HOST:-}
+    volumes:
+      # Yalnızca S3_BUCKET boşken kullanılır; canlıda R2 önerilir.
+      - media:/app/apps/platform/media
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/admin/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  web:
+    build: { context: ., target: web }
+    restart: unless-stopped
+    depends_on:
+      platform: { condition: service_healthy }
+    environment:
+      # Medya adresleri bununla tamamlanır: panelin dış adresi olmalı.
+      PLATFORM_URL: ${PLATFORM_URL:?}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4321/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  mcp:
+    build: { context: ., target: mcp }
+    restart: unless-stopped
+    depends_on:
+      platform: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://bykus:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/bykus
+      PAYLOAD_SECRET: ${SERVICE_PASSWORD_64_PAYLOAD}
+      PLATFORM_URL: ${PLATFORM_URL:?}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      CLOUDFLARE_ZONE_ID: ${CLOUDFLARE_ZONE_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      INDEXNOW_ENABLED: ${INDEXNOW_ENABLED:-true}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+    volumes:
+      - media:/app/apps/mcp/media
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  postgres-data:
+  media:

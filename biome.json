@@ -22,7 +22,8 @@
       "!**/payload-types.ts",
       "!**/app/(payload)",
       "!.claude/skills/payload",
-      "!packages/registry/src/generated.ts"
+      "!packages/registry/src/generated.ts",
+      "!apps/platform/src/migrations"
     ]
   },
   "overrides": [

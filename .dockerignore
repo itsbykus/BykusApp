@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+**/dist
+**/.astro
+**/.turbo
+**/.data
+**/media
+**/coverage
+**/.lighthouseci
+**/*.tsbuildinfo
+.git
+.github
+.playwright-mcp
+.vscode
+**/.env
+**/.env.*
+!**/.env.example
