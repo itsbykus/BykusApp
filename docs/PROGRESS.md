@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 7 — Güvenlik sertleştirme
-- **Son biten adım:** 7.3 Rate limit + Turnstile (2026-12-12)
-- **Sıradaki adım:** 7.4 Yedekleme (pg_dump → R2) + geri yükleme testi
+- **Son biten adım:** 7.4 Yedekleme + geri yükleme testi (2026-12-12)
+- **Sıradaki adım:** 7.5 Güvenlik incelemesi
 - **Durum:** faz ortası
 
 ## Açık notlar / kararlar
@@ -98,3 +98,9 @@
   (uç nokta herkese açık). **Turnstile ücretsiz planda widget başına en çok 10 hostname**: müşteri alan
   adları için Enterprise ya da site başına widget gerekir (Faz 9.2'de karar). Panel girişinde Turnstile
   yok (bilinçli: 2FA + hesap kilidi + IP sınırı yeterli görüldü; istenirse LoginView'a eklenir).
+- Faz 7.4: `pnpm --filter @bykus/platform backup` (pg_dump custom → `BACKUP_BUCKET`/postgres/, saklama
+  `BACKUP_RETENTION_DAYS`=30, en yeni 3 her zaman kalır) ve `restore` (`RESTORE_DATABASE_URL`, canlıya
+  yalnızca `RESTORE_CONFIRM_LIVE=evet`). Yerelde pg_dump 18 yok (yalnızca PG 17 kurulu): gerçek
+  döküm/geri yükleme testi CI'da (PGDG postgresql-client-18, `PG_BIN`); yerelde atlanır. **Faz 9:**
+  platform imajına postgresql-client-18, Coolify zamanlanmış görevi (gece), medya bucket'ından ayrı özel
+  bucket. R2'ye gerçek yükleme yapılmadı (bucket/anahtar yok); S3 çağrıları sahte istemciyle test edildi.
