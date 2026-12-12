@@ -73,5 +73,6 @@
   2FA'yı kapatır). Giriş ekranı özel view (`components/LoginView`): Payload formu + "Doğrulama kodu"
   alanı. Gizli anahtar AES-GCM ile şifreli (anahtar PAYLOAD_SECRET'tan türer: secret değişirse 2FA'lar
   sıfırlanmalı). Kurtarma kodu yok: telefon kaybında süper yönetici "2FA açık" işaretini kaldırır.
-  Yanlış TOTP kodu giriş deneme sayacını artırmaz → kaba kuvvete karşı 7.3 hız sınırı `/api/users/login`'i
-  kapsamalı. 2FA açılınca diğer açık oturumlar kapanmıyor. Tarayıcıda denendi (kur, kodsuz red, kodla giriş).
+  Yanlış TOTP kodu (REST girişte `afterError`, kapatmada doğrudan) Payload deneme sayacını artırır: 5 hatada
+  10 dk kilit. Kod tüketimi tek koşullu SQL UPDATE (eşzamanlı tekrar kullanım yok). 2FA açıkken anahtar
+  değiştirilemez (önce kodla kapatılır). 2FA açılınca diğer açık oturumlar kapanmıyor. Tarayıcıda denendi (kur, kodsuz red, kodla giriş).

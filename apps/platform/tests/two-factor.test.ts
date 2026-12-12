@@ -140,6 +140,13 @@ describe('2FA akışı', () => {
     expect(self.totpEnabled).toBe(true)
     expect(self.totpSecret).toBeUndefined()
     expect((await call(totpSetupEndpoint, alice)).status).toBe(409)
+    // Açıkken anahtar değiştirilemez (çalınan oturum 2FA'yı ele geçiremez).
+    const other = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
+    const swap = await call(totpEnableEndpoint, alice, {
+      secret: other,
+      code: codeAt(other, step()),
+    })
+    expect(swap.status).toBe(409)
   })
 
   it('kapatmak geçerli kod ister', async () => {
@@ -169,6 +176,47 @@ describe('2FA akışı', () => {
       overrideAccess: false,
     })
     expect((await stored(alice)).totpEnabled).toBe(false)
+  })
+
+  it('hatalı giriş kodu deneme sayacını artırır (REST afterError)', async () => {
+    const { Users } = await import('@/collections/Users')
+    const setup = await call(totpSetupEndpoint, admin)
+    const s = setup.body.secret as string
+    await call(totpEnableEndpoint, admin, { secret: s, code: codeAt(s, step()) })
+    const context: Record<string, unknown> = {}
+    await expect(
+      payload.login({
+        collection: 'users',
+        data: { email: admin.email, password: PASSWORD },
+        context,
+        req: { data: { totp: '000000' } },
+      }),
+    ).rejects.toThrow(/hatalı/)
+    const req = await createLocalReq({ context }, payload)
+    for (const hook of Users.hooks?.afterError ?? []) {
+      await hook({
+        req,
+        context,
+        collection: payload.collections.users.config,
+        error: new Error('x'),
+        result: undefined,
+      })
+    }
+    const raw = await payload.db.findOne<{ loginAttempts?: number }>({
+      collection: 'users',
+      where: { id: { equals: admin.id } },
+    })
+    expect(raw?.loginAttempts).toBe(1)
+  })
+
+  it('kapatmada hatalı kod denemeleri hesabı kilitler', async () => {
+    let status = 0
+    for (let i = 0; i < 6 && status !== 429; i++) {
+      status = (await call(totpDisableEndpoint, admin, { code: '000000' })).status
+    }
+    expect(status).toBe(429)
+    await expect(login(admin.email)).rejects.toThrow()
+    await payload.unlock({ collection: 'users', data: { email: admin.email } })
   })
 
   it('kullanıcı kendi koduyla kapatır', async () => {

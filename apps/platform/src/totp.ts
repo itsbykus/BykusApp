@@ -6,9 +6,17 @@ import {
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto'
-import type { CollectionBeforeChangeHook, CollectionBeforeLoginHook, Endpoint } from 'payload'
-import { APIError } from 'payload'
+import { type PostgresAdapter, sql } from '@payloadcms/db-postgres'
+import type {
+  CollectionAfterErrorHook,
+  CollectionBeforeChangeHook,
+  CollectionBeforeLoginHook,
+  Endpoint,
+  PayloadRequest,
+} from 'payload'
+import { APIError, incrementLoginAttempts } from 'payload'
 import QRCode from 'qrcode'
+import type { User } from './payload-types'
 
 // İki adımlı doğrulama (RFC 6238 TOTP: SHA-1, 6 hane, 30 sn). Kod giriş isteğinde `totp` alanıyla
 // gelir; Payload'ın beforeLogin kancası şifre doğrulandıktan sonra çalışır, şifre sıfırlama da
@@ -94,6 +102,38 @@ export const openSecret = (sealed: string) => {
 }
 
 type TotpState = { totpSecret?: string | null; totpLastStep?: number | null }
+const FAILED_USER = 'totp-failed-user'
+
+/**
+ * Adımı tüketir: yalnızca öncekinden büyükse yazılır. Tek koşullu UPDATE, eşzamanlı iki isteğin
+ * aynı kodu kullanmasını engeller; giriş işleminin transaction'ı içinde çalışır.
+ */
+const consumeStep = async (req: PayloadRequest, id: number, step: number) => {
+  const adapter = req.payload.db as unknown as PostgresAdapter
+  const db = (req.transactionID && adapter.sessions[await req.transactionID]?.db) || adapter.drizzle
+  const { rows } = await db.execute(
+    sql`UPDATE users SET totp_last_step = ${step} WHERE id = ${id} AND (totp_last_step IS NULL OR totp_last_step < ${step}) RETURNING id`,
+  )
+  return rows.length > 0
+}
+
+/** Hatalı kod, hatalı şifre gibi sayılır: Payload'ın kilidi (maxLoginAttempts/lockTime) devreye girer. */
+const countFailure = async (req: PayloadRequest, id: number) => {
+  const user = await req.payload.db.findOne<User>({
+    collection: 'users',
+    where: { id: { equals: id } },
+  })
+  if (user) {
+    await incrementLoginAttempts({
+      collection: req.payload.collections.users.config,
+      payload: req.payload,
+      user,
+    })
+  }
+}
+
+const isLocked = (user: { lockUntil?: string | null }) =>
+  Boolean(user.lockUntil && new Date(user.lockUntil) > new Date())
 
 const check = (user: TotpState, code: unknown) =>
   user.totpSecret && typeof code === 'string'
@@ -105,7 +145,8 @@ export const requireTotp: CollectionBeforeLoginHook = async ({ req, user }) => {
   if (!user.totpEnabled) return user
   const code = req.data?.totp
   const step = check(user, code)
-  if (step === null) {
+  if (step === null || !(await consumeStep(req, user.id, step))) {
+    req.context[FAILED_USER] = user.id
     throw new APIError(
       code
         ? 'Doğrulama kodu hatalı.'
@@ -115,13 +156,13 @@ export const requireTotp: CollectionBeforeLoginHook = async ({ req, user }) => {
       true,
     )
   }
-  await req.payload.db.updateOne({
-    collection: 'users',
-    id: user.id,
-    data: { totpLastStep: step },
-    req,
-  })
   return user
+}
+
+/** Giriş işlemi geri alındıktan sonra (REST) hatalı kodu deneme sayacına yazar. */
+export const countTotpFailure: CollectionAfterErrorHook = async ({ req }) => {
+  const id = req.context[FAILED_USER]
+  if (typeof id === 'number') await countFailure(req, id)
 }
 
 /** 2FA yalnızca gizli anahtarla birlikte açık durur; kapanınca anahtar silinir. */
@@ -139,15 +180,15 @@ const json = (body: unknown, status = 200) =>
 const bodyOf = async (req: Parameters<Endpoint['handler']>[0]) =>
   ((await req.json?.().catch(() => null)) ?? {}) as Record<string, unknown>
 
-const currentUser = (req: Parameters<Endpoint['handler']>[0], id: number) =>
-  req.payload.findByID({
-    collection: 'users',
-    id,
-    depth: 0,
-    overrideAccess: true,
-    showHiddenFields: true,
-    req,
-  })
+/** Ham kayıt (gizli anahtar, kilit alanları dahil); req.user yerine güncel durum. */
+const currentUser = (req: PayloadRequest, id: number) =>
+  req.payload.db.findOne<
+    {
+      id: number
+      totpEnabled?: boolean | null
+      lockUntil?: string | null
+    } & TotpState
+  >({ collection: 'users', where: { id: { equals: id } }, req })
 
 /** POST /api/users/totp/setup → { secret, uri, qr }. Kaydetmez: anahtar etkinleştirmede doğrulanıp yazılır. */
 export const totpSetupEndpoint: Endpoint = {
@@ -155,7 +196,9 @@ export const totpSetupEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
-    if (req.user.totpEnabled) return json({ error: 'İki adımlı doğrulama zaten açık.' }, 409)
+    if ((await currentUser(req, req.user.id))?.totpEnabled) {
+      return json({ error: 'İki adımlı doğrulama zaten açık.' }, 409)
+    }
     const secret = generateTotpSecret()
     const label = encodeURIComponent(`${ISSUER}:${req.user.email}`)
     const uri = `otpauth://totp/${label}?secret=${secret}&issuer=${ISSUER}&algorithm=SHA1&digits=6&period=${STEP_SECONDS}`
@@ -170,6 +213,10 @@ export const totpEnableEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
+    // Açıkken anahtar değiştirilemez: çalınan oturum 2FA'yı ele geçiremesin (önce kodla kapatılır).
+    if ((await currentUser(req, req.user.id))?.totpEnabled) {
+      return json({ error: 'İki adımlı doğrulama zaten açık.' }, 409)
+    }
     const { secret, code } = await bodyOf(req)
     if (typeof secret !== 'string' || !SECRET_PATTERN.test(secret)) {
       return json({ error: 'Geçersiz anahtar. Kurulumu yeniden başlatın.' }, 400)
@@ -194,8 +241,11 @@ export const totpDisableEndpoint: Endpoint = {
   handler: async (req) => {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
     const user = await currentUser(req, req.user.id)
-    if (!user.totpEnabled) return json({ enabled: false })
-    if (check(user, (await bodyOf(req)).code) === null) {
+    if (!user?.totpEnabled) return json({ enabled: false })
+    if (isLocked(user)) return json({ error: 'Çok fazla hatalı deneme. Biraz sonra deneyin.' }, 429)
+    const step = check(user, (await bodyOf(req)).code)
+    if (step === null || !(await consumeStep(req, user.id, step))) {
+      await countFailure(req, user.id)
       return json({ error: 'Doğrulama kodu hatalı.' }, 400)
     }
     await req.payload.update({

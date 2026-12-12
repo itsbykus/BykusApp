@@ -15,6 +15,7 @@ import {
   superAdminField,
 } from '../access'
 import {
+  countTotpFailure,
   requireTotp,
   syncTotp,
   totpDisableEndpoint,
@@ -142,6 +143,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeChange: [guardTenantAssignments, trackOwnerProvisioning, syncTotp],
     beforeLogin: [requireTotp],
+    afterError: [countTotpFailure],
   },
   endpoints: [totpSetupEndpoint, totpEnableEndpoint, totpDisableEndpoint],
   fields: [
