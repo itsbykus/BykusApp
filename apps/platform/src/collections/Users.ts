@@ -1,4 +1,10 @@
-import type { Access, CollectionBeforeChangeHook, CollectionConfig, PayloadRequest } from 'payload'
+import type {
+  Access,
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+  FieldAccess,
+  PayloadRequest,
+} from 'payload'
 import { APIError } from 'payload'
 import {
   authenticated,
@@ -8,6 +14,13 @@ import {
   ownedTenantIds,
   superAdminField,
 } from '../access'
+import {
+  requireTotp,
+  syncTotp,
+  totpDisableEndpoint,
+  totpEnableEndpoint,
+  totpSetupEndpoint,
+} from '../totp'
 
 /** Owner'ın yönetebildiği kullanıcılar (istek boyunca önbellekte). */
 const manageableUserIds = async (req: PayloadRequest): Promise<number[]> => {
@@ -39,6 +52,10 @@ const deleteAccess: Access = async ({ req }) => {
   const ids = await manageableUserIds(req)
   return ids.length > 0 && { id: { in: ids } }
 }
+
+const selfOrSuperAdmin: FieldAccess = ({ req, id, doc }) =>
+  isSuperAdmin(req.user) || (req.user !== null && req.user.id === (doc?.id ?? id))
+const nobody: FieldAccess = () => false
 
 const deny = (message: string) => new APIError(message, 403, undefined, true)
 
@@ -122,7 +139,11 @@ export const Users: CollectionConfig = {
     update: updateAccess,
     delete: deleteAccess,
   },
-  hooks: { beforeChange: [guardTenantAssignments, trackOwnerProvisioning] },
+  hooks: {
+    beforeChange: [guardTenantAssignments, trackOwnerProvisioning, syncTotp],
+    beforeLogin: [requireTotp],
+  },
+  endpoints: [totpSetupEndpoint, totpEnableEndpoint, totpDisableEndpoint],
   fields: [
     {
       name: 'ownerProvisioned',
@@ -154,6 +175,40 @@ export const Users: CollectionConfig = {
         update: superAdminField,
       },
       admin: { condition: (_, __, { user }) => isSuperAdmin(user) },
+    },
+    {
+      name: 'twoFactor',
+      label: 'İki adımlı doğrulama',
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/TotpSetup#TotpSetup' },
+        condition: (data, _, { user }) => Boolean(user && data?.id === user.id),
+      },
+    },
+    {
+      // Yalnızca süper yönetici kapatabilir (telefon kaybı); açmak /api/users/totp/enable ile.
+      name: 'totpEnabled',
+      label: 'İki adımlı doğrulama açık',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { read: selfOrSuperAdmin, update: superAdminField },
+      admin: {
+        position: 'sidebar',
+        condition: (_, __, { user }) => isSuperAdmin(user),
+        description: 'İşareti kaldırmak hesabın 2FA kurulumunu siler.',
+      },
+    },
+    {
+      name: 'totpSecret',
+      type: 'text',
+      access: { read: nobody, create: nobody, update: nobody },
+      admin: { hidden: true },
+    },
+    {
+      name: 'totpLastStep',
+      type: 'number',
+      access: { read: nobody, create: nobody, update: nobody },
+      admin: { hidden: true },
     },
   ],
 }

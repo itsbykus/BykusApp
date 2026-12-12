@@ -2,11 +2,10 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 7 — Güvenlik sertleştirme (başlamadı, "devam" onayı bekleniyor)
-- **Son biten adım:** Faz 6 tamam (2026-12-11): packages/seo, JSON-LD, sitemap/robots/llms.txt,
-  yönlendirme, 404 kaydı, IndexNow, OG görseli, panel/MCP SEO denetimi, WebP srcset, Lighthouse CI
-- **Sıradaki adım:** 7.1 2FA (TOTP)
-- **Durum:** faz sonu — kullanıcı onayı bekleniyor
+- **Aktif faz:** 7 — Güvenlik sertleştirme
+- **Son biten adım:** 7.1 2FA (TOTP) (2026-12-12)
+- **Sıradaki adım:** 7.2 CSP (nonce) + güvenlik başlıkları
+- **Durum:** faz ortası
 
 ## Açık notlar / kararlar
 
@@ -68,3 +67,11 @@
   denendi: SEO denetimi ve "Yeni anahtar üret" çalışıyor; üretilen anahtarla MCP `site_info` döndü.
   `apps/mcp/.env` platformun DB/secret değerleriyle oluşturuldu. Dependabot css-what uyarıları
   `pnpm-workspace.yaml` override'ıyla (>=8.1.0) kapandı; svgo ile uyum denendi.
+- Faz 7.1: 2FA isteğe bağlı (herkes Hesap ekranından açar; zorunlu kılma yok, süper yönetici için
+  zorunluluk istenirse sonra). Kod `beforeLogin` kancasında doğrulanır (şifreden sonra; şifre sıfırlama
+  da aynı kancadan geçer: 2FA açık hesap paneldeki sıfırlama formuyla şifre sıfırlayamaz, süper yönetici
+  2FA'yı kapatır). Giriş ekranı özel view (`components/LoginView`): Payload formu + "Doğrulama kodu"
+  alanı. Gizli anahtar AES-GCM ile şifreli (anahtar PAYLOAD_SECRET'tan türer: secret değişirse 2FA'lar
+  sıfırlanmalı). Kurtarma kodu yok: telefon kaybında süper yönetici "2FA açık" işaretini kaldırır.
+  Yanlış TOTP kodu giriş deneme sayacını artırmaz → kaba kuvvete karşı 7.3 hız sınırı `/api/users/login`'i
+  kapsamalı. 2FA açılınca diğer açık oturumlar kapanmıyor. Tarayıcıda denendi (kur, kodsuz red, kodla giriş).

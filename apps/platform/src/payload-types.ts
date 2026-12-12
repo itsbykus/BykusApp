@@ -146,6 +146,12 @@ export interface User {
   ownerProvisioned?: boolean | null;
   name?: string | null;
   roles?: ('superadmin' | 'user')[] | null;
+  /**
+   * İşareti kaldırmak hesabın 2FA kurulumunu siler.
+   */
+  totpEnabled?: boolean | null;
+  totpSecret?: string | null;
+  totpLastStep?: number | null;
   tenants?:
     | {
         tenant: number | Tenant;
@@ -715,6 +721,9 @@ export interface UsersSelect<T extends boolean = true> {
   ownerProvisioned?: T;
   name?: T;
   roles?: T;
+  totpEnabled?: T;
+  totpSecret?: T;
+  totpLastStep?: T;
   tenants?:
     | T
     | {

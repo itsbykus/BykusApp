@@ -117,6 +117,8 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' — Bykus' },
+    // İki adımlı doğrulama kodu alanlı giriş formu (bkz. totp.ts).
+    components: { views: { login: { Component: '/components/LoginView#LoginView' } } },
     importMap: { baseDir: dirname },
   },
   i18n: {
