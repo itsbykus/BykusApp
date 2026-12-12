@@ -17,6 +17,7 @@ import { Media } from './collections/Media'
 import { NotFound } from './collections/NotFound'
 import { Pages } from './collections/Pages'
 import { Plans } from './collections/Plans'
+import { PlatformKeys } from './collections/PlatformKeys'
 import { Redirects } from './collections/Redirects'
 import { SiteSettings } from './collections/SiteSettings'
 import { Tenants } from './collections/Tenants'
@@ -146,6 +147,7 @@ export default buildConfig({
     SiteSettings,
     FormSubmissions,
     ApiKeys,
+    PlatformKeys,
     Redirects,
     NotFound,
     Media,

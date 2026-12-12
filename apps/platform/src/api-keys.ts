@@ -18,3 +18,15 @@ export type Scope = (typeof SCOPES)[number]['value']
 export const generateApiKey = () => API_KEY_PREFIX + randomBytes(32).toString('base64url')
 
 export const hashApiKey = (key: string) => createHash('sha256').update(key).digest('hex')
+
+// Platform geneli (süper yönetici) anahtarları: ayrı önek ve kapsamlar; site içeriğine erişmez.
+export const PLATFORM_KEY_PREFIX = 'bka_'
+
+export const PLATFORM_SCOPES = [
+  { value: 'platform:read', label: 'Siteleri ve paketleri listele' },
+  { value: 'platform:write', label: 'Site oluştur, durumunu ve paketini değiştir' },
+] as const
+
+export type PlatformScope = (typeof PLATFORM_SCOPES)[number]['value']
+
+export const generatePlatformKey = () => PLATFORM_KEY_PREFIX + randomBytes(32).toString('base64url')

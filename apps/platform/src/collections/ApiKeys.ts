@@ -13,10 +13,10 @@ const ownOrSiteOwner: Access = ({ req }) => {
   return where
 }
 
-const ROTATE = 'api-key-rotate'
+export const ROTATE = 'api-key-rotate'
 
 /** Anahtar, oluşturan kullanıcının yetkileriyle çalışır: kullanıcı ve özet istekle değiştirilemez. */
-const pinIdentity: CollectionBeforeChangeHook = ({ data, operation, originalDoc, req }) => {
+export const pinIdentity: CollectionBeforeChangeHook = ({ data, operation, originalDoc, req }) => {
   if (operation === 'create') {
     // Panel/API'de anahtar oluşturan kullanıcıya bağlanır; kullanıcısız yerel API (test, seed) verir.
     if (req.user) data.user = req.user.id
@@ -33,10 +33,13 @@ const pinIdentity: CollectionBeforeChangeHook = ({ data, operation, originalDoc,
 }
 
 /**
- * POST /api/api-keys/:id/generate → { key }. Yeni anahtar üretir, eskisi geçersiz olur. Yalnızca
+ * POST /api/<koleksiyon>/:id/generate → { key }. Yeni anahtar üretir, eskisi geçersiz olur. Yalnızca
  * anahtarın kendi kullanıcısı: başkasının (ör. sahibin) yetkisiyle çalışan anahtar alınamaz.
  */
-export const generateEndpoint: Endpoint = {
+export const keyGenerateEndpoint = (
+  collection: 'api-keys' | 'platform-keys',
+  makeKey: () => string,
+): Endpoint => ({
   path: '/:id/generate',
   method: 'post',
   handler: async (req) => {
@@ -44,14 +47,7 @@ export const generateEndpoint: Endpoint = {
     if (isImpersonating(req)) return Response.json({ error: IMPERSONATION_DENIED }, { status: 403 })
     const id = Number(req.routeParams?.id)
     const doc = await req.payload
-      .findByID({
-        collection: 'api-keys',
-        id,
-        depth: 0,
-        user: req.user,
-        overrideAccess: false,
-        req,
-      })
+      .findByID({ collection, id, depth: 0, user: req.user, overrideAccess: false, req })
       .catch(() => null)
     if (!doc || idOf(doc.user) !== req.user.id) {
       return Response.json(
@@ -59,9 +55,9 @@ export const generateEndpoint: Endpoint = {
         { status: 403 },
       )
     }
-    const key = generateApiKey()
+    const key = makeKey()
     await req.payload.update({
-      collection: 'api-keys',
+      collection,
       id,
       data: { keyHash: hashApiKey(key), keyPrefix: `${key.slice(0, 10)}…` },
       context: { [ROTATE]: true },
@@ -70,7 +66,9 @@ export const generateEndpoint: Endpoint = {
     })
     return Response.json({ key }, { headers: { 'Cache-Control': 'no-store' } })
   },
-}
+})
+
+export const generateEndpoint = keyGenerateEndpoint('api-keys', generateApiKey)
 
 export const ApiKeys: CollectionConfig = {
   slug: 'api-keys',

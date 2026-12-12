@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 /** "Yeni anahtar üret": anahtarı bir kez gösterir (veritabanında yalnızca özeti durur). */
 export const ApiKeyGenerate = () => {
-  const { id } = useDocumentInfo()
+  const { id, collectionSlug } = useDocumentInfo()
   const { config } = useConfig()
   const [key, setKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -13,10 +13,13 @@ export const ApiKeyGenerate = () => {
 
   const generate = async () => {
     setError(null)
-    const res = await fetch(`${config.serverURL}${config.routes.api}/api-keys/${id}/generate`, {
-      method: 'POST',
-      credentials: 'include',
-    })
+    const res = await fetch(
+      `${config.serverURL}${config.routes.api}/${collectionSlug}/${id}/generate`,
+      {
+        method: 'POST',
+        credentials: 'include',
+      },
+    )
     const body = await res.json().catch(() => ({}))
     if (res.ok) setKey(body.key)
     else setError(body.error ?? 'Anahtar üretilemedi.')

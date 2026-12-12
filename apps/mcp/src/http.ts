@@ -4,7 +4,8 @@ import { markdownConverters } from '@bykus/platform/markdown'
 import { clientIp, createRateLimiter } from '@bykus/sdk'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { Payload } from 'payload'
-import { resolveApiKey } from './context'
+import { resolveApiKey, resolvePlatformKey } from './context'
+import { createPlatformMcpServer } from './platform'
 import { createMcpServer } from './server'
 
 const MAX_BODY = 15 * 1024 * 1024 // base64 medya (10 MB dosya) sığsın
@@ -64,11 +65,14 @@ export const createHttpServer = async (payload: Payload) => {
 
     if (!allowIp(ipOf(req))) return send(tooMany())
     const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1]
-    const ctx = await resolveApiKey(payload, token)
-    if (!ctx) {
+    // `bka_`: platform geneli (süper yönetici) anahtar; `bk_`: site anahtarı.
+    const platformCtx = await resolvePlatformKey(payload, token)
+    const ctx = platformCtx ? null : await resolveApiKey(payload, token)
+    if (!ctx && !platformCtx) {
       return send(jsonError(401, 'Geçersiz API anahtarı', { 'WWW-Authenticate': 'Bearer' }))
     }
-    if (!allowKey(String(ctx.keyId))) return send(tooMany())
+    const keyId = platformCtx ? `p${platformCtx.keyId}` : String(ctx?.keyId)
+    if (!allowKey(keyId)) return send(tooMany())
 
     let body: unknown
     try {
@@ -78,7 +82,9 @@ export const createHttpServer = async (payload: Payload) => {
       return send(jsonError(large ? 413 : 400, large ? 'İstek çok büyük' : 'Geçersiz JSON'))
     }
 
-    const server = createMcpServer(payload, ctx, md)
+    const server = platformCtx
+      ? createPlatformMcpServer(payload, platformCtx)
+      : createMcpServer(payload, ctx as NonNullable<typeof ctx>, md)
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

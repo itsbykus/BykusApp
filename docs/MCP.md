@@ -24,6 +24,18 @@ Anahtarı yalnızca kendi kullanıcısı üretebilir; site sahibi sitedeki anaht
 Kapsamı olmayan araç listelenmez. Paket kısıtları (sayfa/depolama sınırı, izinli bloklar ve temalar)
 panelle aynı kodla uygulanır. Rich text alanları Markdown olarak yazılır ve okunur.
 
+## Platform anahtarı (süper yönetici)
+
+Panelde **Platform anahtarları** (yalnızca süper yönetici) → kayıt → "Yeni anahtar üret". Anahtar `bka_`
+ile başlar, kiracıya bağlı değildir ve site içeriğine dokunmaz. Kapsamlar:
+
+- `platform:read`: `list_sites` (durum, paket, kullanım, alan adları, sahipler), `list_plans`
+- `platform:write`: `create_site` (site + alan adı + sahip hesabı), `set_site_status` (askıya al/aç),
+  `set_site_plan`
+
+Anahtar oluşturan süper yöneticinin yetkisiyle çalışır; değişiklikler denetim kaydına onun adıyla yazılır.
+Kişi süper yönetici olmaktan çıkınca anahtar geçersizdir. Bağlantı adresi site anahtarıyla aynı (`/mcp`).
+
 ## Çalıştırmak
 
 ```sh

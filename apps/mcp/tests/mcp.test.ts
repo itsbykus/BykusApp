@@ -391,3 +391,90 @@ describe('araçlar', () => {
     await c.close()
   })
 })
+
+describe('platform anahtarı (süper yönetici)', () => {
+  const issuePlatformKey = async (actor: User, scopes: string[]) => {
+    const { PlatformKeys } = await import('@bykus/platform/collections/PlatformKeys')
+    const doc = await payload.create({
+      collection: 'platform-keys',
+      data: { name: 'platform', scopes: scopes as never },
+      user: as(actor),
+      overrideAccess: false,
+    })
+    const req = await createLocalReq({ user: as(actor) }, payload)
+    Object.assign(req, { routeParams: { id: String(doc.id) } })
+    const res = await PlatformKeys.endpoints?.[0]?.handler(req)
+    return { id: doc.id, key: (await res?.json()).key as string }
+  }
+
+  let admin: User
+  beforeAll(async () => {
+    admin = await payload.create({
+      collection: 'users',
+      data: { email: 'sa-mcp@example.test', password: 'Test-12345!', roles: ['superadmin'] },
+    })
+  })
+
+  it('yalnızca süper yönetici oluşturur; anahtar bka_ önekli', async () => {
+    await expect(
+      payload.create({
+        collection: 'platform-keys',
+        data: { name: 'x', scopes: ['platform:read'] },
+        user: as(ownerM),
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+    const { key } = await issuePlatformKey(admin, ['platform:read'])
+    expect(key).toMatch(/^bka_/)
+  })
+
+  it('okuma kapsamı siteleri listeler; site araçları ve yazma araçları yok', async () => {
+    const { key } = await issuePlatformKey(admin, ['platform:read'])
+    const c = await connect(key)
+    const tools = (await c.listTools()).tools.map((t) => t.name).sort()
+    expect(tools).toEqual(['list_plans', 'list_sites'])
+    const sites = (await call(c, 'list_sites')).data as { slug: string; owners: string[] }[]
+    expect(sites.find((s) => s.slug === 'm-firma')?.owners).toContain('owner-m@example.test')
+    await c.close()
+  })
+
+  it('yazma kapsamı site açar, askıya alır; askıdaki sitenin anahtarı çalışmaz', async () => {
+    const { key } = await issuePlatformKey(admin, ['platform:read', 'platform:write'])
+    const c = await connect(key)
+    const created = await call(c, 'create_site', {
+      name: 'MCP Kafe',
+      slug: 'mcp-kafe',
+      ownerEmail: 'kafe-mcp@example.test',
+    })
+    expect(created.error).toBeNull()
+    expect(created.data.password).toBeTruthy()
+    const siteKey = await issueKey(ownerM, tenantM, ['content:read'])
+    expect(
+      (await call(c, 'set_site_status', { slug: 'm-firma', status: 'suspended' })).data,
+    ).toEqual({
+      slug: 'm-firma',
+      status: 'suspended',
+    })
+    await expect(connect(siteKey.key)).rejects.toThrow()
+    await call(c, 'set_site_status', { slug: 'm-firma', status: 'active' })
+    expect((await call(c, 'set_site_status', { slug: 'yok', status: 'active' })).error).toMatch(
+      /bulunamadı/,
+    )
+    const log = await payload.find({
+      collection: 'audit-logs',
+      where: { targetCollection: { equals: 'tenants' }, user: { equals: admin.id } },
+    })
+    expect(log.totalDocs).toBeGreaterThanOrEqual(3)
+    await c.close()
+  })
+
+  it('sahibi süper yönetici olmaktan çıkınca anahtar geçersiz', async () => {
+    const other = await payload.create({
+      collection: 'users',
+      data: { email: 'sa2-mcp@example.test', password: 'Test-12345!', roles: ['superadmin'] },
+    })
+    const { key } = await issuePlatformKey(other, ['platform:read'])
+    await payload.update({ collection: 'users', id: other.id, data: { roles: ['user'] } })
+    await expect(connect(key)).rejects.toThrow()
+  })
+})

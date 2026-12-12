@@ -75,6 +75,7 @@ export interface Config {
     'site-settings': SiteSetting;
     'form-submissions': FormSubmission;
     'api-keys': ApiKey;
+    'platform-keys': PlatformKey;
     redirects: Redirect;
     'not-found': NotFound;
     media: Media;
@@ -94,6 +95,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'api-keys': ApiKeysSelect<false> | ApiKeysSelect<true>;
+    'platform-keys': PlatformKeysSelect<false> | PlatformKeysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'not-found': NotFoundSelect<false> | NotFoundSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -555,6 +557,27 @@ export interface ApiKey {
   createdAt: string;
 }
 /**
+ * Siteler arası MCP araçları için süper yönetici anahtarları.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "platform-keys".
+ */
+export interface PlatformKey {
+  id: number;
+  name: string;
+  scopes: ('platform:read' | 'platform:write')[];
+  /**
+   * Boşsa süresiz.
+   */
+  expiresAt?: string | null;
+  user?: (number | null) | User;
+  keyPrefix?: string | null;
+  lastUsedAt?: string | null;
+  keyHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -655,6 +678,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'api-keys';
         value: number | ApiKey;
+      } | null)
+    | ({
+        relationTo: 'platform-keys';
+        value: number | PlatformKey;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1034,6 +1061,21 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
  */
 export interface ApiKeysSelect<T extends boolean = true> {
   tenant?: T;
+  name?: T;
+  scopes?: T;
+  expiresAt?: T;
+  user?: T;
+  keyPrefix?: T;
+  lastUsedAt?: T;
+  keyHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "platform-keys_select".
+ */
+export interface PlatformKeysSelect<T extends boolean = true> {
   name?: T;
   scopes?: T;
   expiresAt?: T;

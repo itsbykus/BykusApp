@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 8 — Superadmin + landing
-- **Son biten adım:** 8.2 Impersonate (2026-12-12)
-- **Sıradaki adım:** 8.4 Superadmin (platform geneli) MCP anahtarı
+- **Son biten adım:** 8.4 Platform geneli MCP anahtarı (2026-12-12)
+- **Sıradaki adım:** 8.3 Platformun kendi landing sitesi (kiracı olarak)
 - **Durum:** faz ortası (kullanıcı onayı önceden verildi: "Faz 8 bitene kadar durma")
 
 ## Açık notlar / kararlar
@@ -120,3 +120,6 @@
   kendi oturumu geçerli olmalı (çıkış yapınca giriş de biter). Üstte uyarı şeridi + "Çık". Denetim
   kaydı: `impersonate-start/end`, giriş sırasındaki her değişiklikte `impersonatedBy`. Giriş modunda
   şifre/e-posta değişimi, 2FA ve API anahtarı üretimi engelli. Tarayıcıda denendi.
+- Faz 8.4: `platform-keys` koleksiyonu (yalnızca süper yönetici, kiracısız, `bka_`), MCP'de ayrı araç
+  seti (`apps/mcp/src/platform.ts`): list_sites, list_plans, create_site, set_site_status, set_site_plan.
+  Siteler arası içerik düzenleme bilinçli olarak yok (site anahtarıyla). Ayrıntı: docs/MCP.md.

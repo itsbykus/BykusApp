@@ -22,12 +22,12 @@ const INSTRUCTIONS = `Bykus sitesini yönetir. Kurallar:
 - Görsel alanları medya kimliği (sayı) alır: önce list_media ya da upload_media.
 - Bağlantılar /, #, https://, mailto: veya tel: ile başlar.`
 
-const text = (value: unknown) => ({
+export const text = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
 })
 
 /** Kullanıcıya gösterilebilir hata; iç hatalar (5xx) ayrıntı sızdırmaz. */
-const failure = (payload: Payload, err: unknown) => {
+export const failure = (payload: Payload, err: unknown) => {
   let message = 'Beklenmeyen bir hata oluştu.'
   if (err instanceof ValidationError) {
     message = `Doğrulama hatası: ${err.data.errors.map((e) => `${e.path}: ${e.message}`).join('; ')}`
