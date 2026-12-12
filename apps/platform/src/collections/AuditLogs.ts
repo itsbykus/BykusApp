@@ -13,7 +13,7 @@ export const AuditLogs: CollectionConfig = {
   labels: { singular: 'Denetim kaydı', plural: 'Denetim kayıtları' },
   admin: {
     useAsTitle: 'action',
-    defaultColumns: ['createdAt', 'action', 'targetCollection', 'docId', 'user'],
+    defaultColumns: ['createdAt', 'action', 'targetCollection', 'docId', 'user', 'impersonatedBy'],
   },
   // Kayıtlar sadece hook'larla yazılır; API'den kimse ekleyemez/değiştiremez/silemez.
   access: {
@@ -27,18 +27,22 @@ export const AuditLogs: CollectionConfig = {
       name: 'action',
       type: 'select',
       required: true,
-      options: ['create', 'update', 'delete'],
+      options: ['create', 'update', 'delete', 'impersonate-start', 'impersonate-end'],
     },
     { name: 'targetCollection', type: 'text', required: true, index: true },
     { name: 'docId', type: 'text', required: true, index: true },
     { name: 'tenant', type: 'text', index: true },
     { name: 'user', type: 'relationship', relationTo: 'users' },
+    // Süper yönetici başka kullanıcı olarak girdiyse (impersonation.ts) işlemi yapan asıl kişi.
+    { name: 'impersonatedBy', label: 'Asıl kullanıcı', type: 'relationship', relationTo: 'users' },
   ],
 }
 
-const write = (
+type AuditAction = 'create' | 'update' | 'delete' | 'impersonate-start' | 'impersonate-end'
+
+export const writeAudit = (
   req: PayloadRequest,
-  action: 'create' | 'update' | 'delete',
+  action: AuditAction,
   collection: string,
   doc: { id: string | number; tenant?: unknown },
 ) => {
@@ -51,6 +55,7 @@ const write = (
       docId: String(doc.id),
       tenant: tenant == null ? undefined : String(typeof tenant === 'object' ? tenant.id : tenant),
       user: req.user?.collection === 'users' ? req.user.id : undefined,
+      impersonatedBy: (req.user as { impersonatedBy?: number } | null)?.impersonatedBy,
     },
     req,
     overrideAccess: true,
@@ -62,11 +67,11 @@ export const withAudit = (collections: CollectionConfig[]): CollectionConfig[] =
   collections.map((c) => {
     if (c.slug === AUDIT_SLUG) return c
     const afterChange: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
-      await write(req, operation, c.slug, doc)
+      await writeAudit(req, operation, c.slug, doc)
       return doc
     }
     const afterDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
-      await write(req, 'delete', c.slug, doc)
+      await writeAudit(req, 'delete', c.slug, doc)
     }
     return {
       ...c,

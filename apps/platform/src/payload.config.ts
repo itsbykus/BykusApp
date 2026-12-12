@@ -125,6 +125,7 @@ export default buildConfig({
         customers: { Component: '/components/CustomersView#CustomersView', path: '/musteriler' },
       },
       afterNavLinks: ['/components/CustomersNavLink#CustomersNavLink'],
+      header: ['/components/ImpersonationBanner#ImpersonationBanner'],
     },
     importMap: { baseDir: dirname },
   },

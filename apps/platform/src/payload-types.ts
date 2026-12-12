@@ -591,11 +591,12 @@ export interface NotFound {
  */
 export interface AuditLog {
   id: number;
-  action: 'create' | 'update' | 'delete';
+  action: 'create' | 'update' | 'delete' | 'impersonate-start' | 'impersonate-end';
   targetCollection: string;
   docId: string;
   tenant?: string | null;
   user?: (number | null) | User;
+  impersonatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1130,6 +1131,7 @@ export interface AuditLogsSelect<T extends boolean = true> {
   docId?: T;
   tenant?: T;
   user?: T;
+  impersonatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

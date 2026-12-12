@@ -1,6 +1,7 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig, Endpoint, Where } from 'payload'
 import { authenticated, idOf, isSuperAdmin, ownedTenantIds } from '../access'
 import { generateApiKey, hashApiKey, SCOPES } from '../api-keys'
+import { IMPERSONATION_DENIED, isImpersonating } from '../impersonation'
 
 /** Kendi anahtarı ya da sahibi olduğu sitenin anahtarları (iptal için). */
 const ownOrSiteOwner: Access = ({ req }) => {
@@ -40,6 +41,7 @@ export const generateEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return Response.json({ error: 'Giriş gerekli' }, { status: 401 })
+    if (isImpersonating(req)) return Response.json({ error: IMPERSONATION_DENIED }, { status: 403 })
     const id = Number(req.routeParams?.id)
     const doc = await req.payload
       .findByID({

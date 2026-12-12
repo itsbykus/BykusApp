@@ -16,6 +16,7 @@ import type {
 } from 'payload'
 import { APIError, incrementLoginAttempts } from 'payload'
 import QRCode from 'qrcode'
+import { IMPERSONATION_DENIED, isImpersonating } from './impersonation'
 import type { User } from './payload-types'
 
 // İki adımlı doğrulama (RFC 6238 TOTP: SHA-1, 6 hane, 30 sn). Kod giriş isteğinde `totp` alanıyla
@@ -217,6 +218,7 @@ export const totpSetupEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
+    if (isImpersonating(req)) return json({ error: IMPERSONATION_DENIED }, 403)
     if ((await currentUser(req, req.user.id))?.totpEnabled) {
       return json({ error: 'İki adımlı doğrulama zaten açık.' }, 409)
     }
@@ -234,6 +236,7 @@ export const totpEnableEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
+    if (isImpersonating(req)) return json({ error: IMPERSONATION_DENIED }, 403)
     // Açıkken anahtar değiştirilemez: çalınan oturum 2FA'yı ele geçiremesin (önce kodla kapatılır).
     if ((await currentUser(req, req.user.id))?.totpEnabled) {
       return json({ error: 'İki adımlı doğrulama zaten açık.' }, 409)
@@ -261,6 +264,7 @@ export const totpDisableEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
+    if (isImpersonating(req)) return json({ error: IMPERSONATION_DENIED }, 403)
     const user = await currentUser(req, req.user.id)
     if (!user?.totpEnabled) return json({ enabled: false })
     const tooMany = json({ error: 'Çok fazla hatalı deneme. Biraz sonra deneyin.' }, 429)

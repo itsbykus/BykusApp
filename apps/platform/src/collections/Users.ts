@@ -17,6 +17,14 @@ import {
   superAdminField,
 } from '../access'
 import {
+  exitImpersonationEndpoint,
+  IMPERSONATION_DENIED,
+  impersonateEndpoint,
+  impersonationStatusEndpoint,
+  impersonationStrategy,
+  isImpersonating,
+} from '../impersonation'
+import {
   countTotpFailure,
   requireTotp,
   syncTotp,
@@ -75,6 +83,14 @@ const limitAuth: CollectionBeforeOperationHook = ({ args, operation, req }) => {
     throw new APIError('Çok fazla deneme. Biraz sonra tekrar deneyin.', 429, undefined, true)
   }
   return args
+}
+
+const guardImpersonation: CollectionBeforeChangeHook = ({ data, originalDoc, req }) => {
+  const credential =
+    Boolean(data.password) || (data.email !== undefined && data.email !== originalDoc?.email)
+  if (isImpersonating(req) && credential)
+    throw new APIError(IMPERSONATION_DENIED, 403, undefined, true)
+  return data
 }
 
 const deny = (message: string) => new APIError(message, 403, undefined, true)
@@ -150,6 +166,8 @@ export const Users: CollectionConfig = {
     // Payload varsayılanı secure: false; https'te çerez yalnızca şifreli bağlantıda gider.
     cookies: { secure: Boolean(process.env.PLATFORM_URL?.startsWith('https://')), sameSite: 'Lax' },
     maxLoginAttempts: 5,
+    // Süper yöneticinin müşteri hesabına girişi; JWT stratejisinden önce çalışır.
+    strategies: [impersonationStrategy],
     lockTime: 10 * 60 * 1000,
   },
   access: {
@@ -163,11 +181,18 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [limitAuth],
-    beforeChange: [guardTenantAssignments, trackOwnerProvisioning, syncTotp],
+    beforeChange: [guardImpersonation, guardTenantAssignments, trackOwnerProvisioning, syncTotp],
     beforeLogin: [requireTotp],
     afterError: [countTotpFailure],
   },
-  endpoints: [totpSetupEndpoint, totpEnableEndpoint, totpDisableEndpoint],
+  endpoints: [
+    totpSetupEndpoint,
+    totpEnableEndpoint,
+    totpDisableEndpoint,
+    impersonateEndpoint,
+    exitImpersonationEndpoint,
+    impersonationStatusEndpoint,
+  ],
   fields: [
     {
       name: 'ownerProvisioned',
@@ -199,6 +224,19 @@ export const Users: CollectionConfig = {
         update: superAdminField,
       },
       admin: { condition: (_, __, { user }) => isSuperAdmin(user) },
+    },
+    {
+      name: 'impersonate',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/ImpersonateButton#ImpersonateButton' },
+        condition: (data, _, { user }) =>
+          isSuperAdmin(user) &&
+          Boolean(data?.id) &&
+          data?.id !== user?.id &&
+          !data?.roles?.includes('superadmin'),
+      },
     },
     {
       name: 'twoFactor',

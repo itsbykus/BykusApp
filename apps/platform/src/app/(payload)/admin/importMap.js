@@ -1,3 +1,4 @@
+import { ImpersonateButton as ImpersonateButton_158109a9ba527b1d37c7d82a45b4f82b } from '../../../components/ImpersonateButton'
 import { TotpSetup as TotpSetup_3b1c27da8a60b729996730d42de88721 } from '../../../components/TotpSetup'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
@@ -27,6 +28,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SeoAudit as SeoAudit_315a78920d805e7f3537dc930034b7fd } from '../../../components/SeoAudit'
 import { ApiKeyGenerate as ApiKeyGenerate_138974bd13e2a24322f38354decc1b36 } from '../../../components/ApiKeyGenerate'
+import { ImpersonationBanner as ImpersonationBanner_f606fdea65e51b69c920f49ee96384f5 } from '../../../components/ImpersonationBanner'
 import { GlobalViewRedirect as GlobalViewRedirect_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { CustomersNavLink as CustomersNavLink_cdc4825259a67fc2c9f52b056465bdf8 } from '../../../components/CustomersNavLink'
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
@@ -37,6 +39,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/ImpersonateButton#ImpersonateButton": ImpersonateButton_158109a9ba527b1d37c7d82a45b4f82b,
   "/components/TotpSetup#TotpSetup": TotpSetup_3b1c27da8a60b729996730d42de88721,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/plugin-multi-tenant/client#TenantField": TenantField_1d0591e3cf4f332c83a86da13a0de59a,
@@ -66,6 +69,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/SeoAudit#SeoAudit": SeoAudit_315a78920d805e7f3537dc930034b7fd,
   "/components/ApiKeyGenerate#ApiKeyGenerate": ApiKeyGenerate_138974bd13e2a24322f38354decc1b36,
+  "/components/ImpersonationBanner#ImpersonationBanner": ImpersonationBanner_f606fdea65e51b69c920f49ee96384f5,
   "@payloadcms/plugin-multi-tenant/rsc#GlobalViewRedirect": GlobalViewRedirect_d6d5f193a167989e2ee7d14202901e62,
   "/components/CustomersNavLink#CustomersNavLink": CustomersNavLink_cdc4825259a67fc2c9f52b056465bdf8,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
