@@ -12,6 +12,8 @@ export type Site = {
   ogImage?: Media | null
   business?: Business | null
   indexNowKey?: string | null
+  /** Web'in ortamından (platformdan değil): iletişim formunda Turnstile parçacığı için. */
+  turnstileSiteKey?: string
 }
 
 export type PageData = {

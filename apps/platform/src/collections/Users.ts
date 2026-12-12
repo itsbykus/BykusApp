@@ -1,6 +1,8 @@
+import { clientIp, createRateLimiter } from '@bykus/sdk'
 import type {
   Access,
   CollectionBeforeChangeHook,
+  CollectionBeforeOperationHook,
   CollectionConfig,
   FieldAccess,
   PayloadRequest,
@@ -57,6 +59,23 @@ const deleteAccess: Access = async ({ req }) => {
 const selfOrSuperAdmin: FieldAccess = ({ req, id, doc }) =>
   isSuperAdmin(req.user) || (req.user !== null && req.user.id === (doc?.id ?? id))
 const nobody: FieldAccess = () => false
+
+/** IP başına giriş/şifre işlemi sınırı (hesap başına kilit ayrıca: maxLoginAttempts). */
+const authLimits: Partial<Record<string, (key: string) => boolean>> = {
+  login: createRateLimiter(20, 10 * 60_000),
+  forgotPassword: createRateLimiter(5, 60 * 60_000),
+  resetPassword: createRateLimiter(10, 10 * 60_000),
+}
+
+const limitAuth: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  const allow = authLimits[operation]
+  // IP yoksa (Local API, yerel geliştirme) sınır uygulanmaz.
+  const ip = allow && clientIp(req.headers)
+  if (ip && !allow(ip)) {
+    throw new APIError('Çok fazla deneme. Biraz sonra tekrar deneyin.', 429, undefined, true)
+  }
+  return args
+}
 
 const deny = (message: string) => new APIError(message, 403, undefined, true)
 
@@ -141,6 +160,7 @@ export const Users: CollectionConfig = {
     delete: deleteAccess,
   },
   hooks: {
+    beforeOperation: [limitAuth],
     beforeChange: [guardTenantAssignments, trackOwnerProvisioning, syncTotp],
     beforeLogin: [requireTotp],
     afterError: [countTotpFailure],

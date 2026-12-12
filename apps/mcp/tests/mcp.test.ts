@@ -124,6 +124,19 @@ describe('kimlik doğrulama', () => {
     expect((await post()).headers.get('www-authenticate')).toBe('Bearer')
   })
 
+  it('IP başına hız sınırı (anahtar denemeleri dahil)', async () => {
+    const post = () =>
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '10.9.9.9' },
+        body: '{}',
+      })
+    for (let i = 0; i < 300; i++) await post()
+    const res = await post()
+    expect(res.status).toBe(429)
+    expect(res.headers.get('retry-after')).toBe('60')
+  })
+
   it('anahtar yalnızca özetiyle saklanır ve API yanıtında görünmez', async () => {
     const { id, key } = await issueKey(ownerM, tenantM, ['content:read'])
     const doc = await payload.findByID({

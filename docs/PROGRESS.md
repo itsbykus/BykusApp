@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 7 — Güvenlik sertleştirme
-- **Son biten adım:** 7.2 CSP + güvenlik başlıkları (2026-12-12)
-- **Sıradaki adım:** 7.3 Rate limit + Turnstile
+- **Son biten adım:** 7.3 Rate limit + Turnstile (2026-12-12)
+- **Sıradaki adım:** 7.4 Yedekleme (pg_dump → R2) + geri yükleme testi
 - **Durum:** faz ortası
 
 ## Açık notlar / kararlar
@@ -87,3 +87,12 @@
   müşteri alan adlarında HSTS Faz 9'da Cloudflare'de. COOP platformda same-origin-allow-popups.
 - Faz 7.3 için not: 2FA kapatma denemeleri atomik SQL sayaçla; giriş yolu Payload'ın kilidini kullanıyor
   (eşzamanlı istek selinde yarış Payload'ın kendisinde de var) → `/api/users/login` IP hız sınırı şart.
+- Faz 7.3: hız sınırı bellek içi (`@bykus/sdk` createRateLimiter; shortcut: yatay ölçekte paylaşılmaz).
+  İstemci IP: `CF-Connecting-IP`, yoksa son `X-Forwarded-For`; ikisi de yoksa (yerel, Local API) sınır yok.
+  **Faz 9: sunucular yalnızca Cloudflare IP'lerinden erişilebilir olmalı**, yoksa CF-Connecting-IP taklit
+  edilir. Sınırlar: giriş 20/10 dk, şifre unuttum 5/saat, şifre sıfırlama 10/10 dk (IP); form web'de 5/10 dk
+  (ziyaretçi IP), platformda 30/10 dk (IP+site); MCP 300/dk IP, 120/dk anahtar. Turnstile yalnızca iletişim
+  formunda, `TURNSTILE_SECRET_KEY` (platform) + `TURNSTILE_SITE_KEY` (web) ile açılır; doğrulama platformda
+  (uç nokta herkese açık). **Turnstile ücretsiz planda widget başına en çok 10 hostname**: müşteri alan
+  adları için Enterprise ya da site başına widget gerekir (Faz 9.2'de karar). Panel girişinde Turnstile
+  yok (bilinçli: 2FA + hesap kilidi + IP sınırı yeterli görüldü; istenirse LoginView'a eklenir).

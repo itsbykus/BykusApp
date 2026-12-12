@@ -15,10 +15,13 @@ export default defineConfig({
         "img-src 'self' data: https:",
         "font-src 'self'",
         "connect-src 'self'",
+        // Turnstile (yalnızca TURNSTILE_SITE_KEY tanımlıysa iletişim formunda yüklenir).
+        'frame-src https://challenges.cloudflare.com',
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
       ],
+      scriptDirective: { resources: ["'self'", 'https://challenges.cloudflare.com'] },
     },
   },
   env: {
@@ -29,6 +32,8 @@ export default defineConfig({
         access: 'secret',
         default: 'http://localhost:3000',
       }),
+      // Cloudflare Turnstile site anahtarı (herkese açık). Boşsa iletişim formunda Turnstile yok.
+      TURNSTILE_SITE_KEY: envField.string({ context: 'server', access: 'public', optional: true }),
     },
   },
   vite: {

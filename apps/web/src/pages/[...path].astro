@@ -1,5 +1,5 @@
 ---
-import { PLATFORM_URL } from 'astro:env/server'
+import { PLATFORM_URL, TURNSTILE_SITE_KEY } from 'astro:env/server'
 // Tüm müşteri sayfaları: Host → site, yol → sayfa, tema → layout + blok bileşenleri.
 import { createHash } from 'node:crypto'
 import { tokensToCss } from '@bykus/sdk'
@@ -13,7 +13,9 @@ if (path !== Astro.url.pathname) {
 }
 
 const preview = Astro.url.searchParams.get('preview') ?? undefined
-const { site, page, redirect } = await fetchRender(PLATFORM_URL, Astro.url.hostname, path, preview)
+const render = await fetchRender(PLATFORM_URL, Astro.url.hostname, path, preview)
+const { page, redirect } = render
+const site = render.site && { ...render.site, turnstileSiteKey: TURNSTILE_SITE_KEY }
 
 // Panelden tanımlı yönlendirme (sayfa yoksa). CDN'de önbelleklenir, değişince temizlenir.
 if (redirect) {

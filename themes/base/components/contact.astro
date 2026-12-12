@@ -1,8 +1,8 @@
 ---
 import type { ContactBlockData } from '@bykus/sdk'
 
-type Props = { block: ContactBlockData }
-const { block } = Astro.props
+type Props = { block: ContactBlockData; site?: { turnstileSiteKey?: string } }
+const { block, site } = Astro.props
 const tel = block.phone?.replace(/[^\d+]/g, '')
 // Form sonucu /api/form yönlendirmesinden gelir (?form=ok|hata).
 const result = Astro.url.searchParams.get('form')
@@ -79,6 +79,12 @@ const showForm = block.showForm !== false
             Web sitesi
             <input name="website" tabindex="-1" autocomplete="off" />
           </label>
+          {site?.turnstileSiteKey && (
+            <>
+              <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-language="tr" />
+              <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+            </>
+          )}
           <button type="submit">Gönder</button>
         </form>
       )

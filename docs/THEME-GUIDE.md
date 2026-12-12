@@ -84,7 +84,10 @@ themes/<id>/
 - **CSP (hash tabanlı):** `<style>` blokları ve Astro'nun işlediği betikler serbest. Satır içi `style=""`
   niteliği, `is:inline` betik, `onclick` gibi olay nitelikleri ve dış kaynak (CDN font/betik) tarayıcıda
   engellenir. Görseller `https:` adreslerinden yüklenebilir. Tokenların `<style>`'ı sayfada hash'lenir:
-  içeriği `tokensToCss(tokens)` ile birebir aynı olmalı.
+  içeriği `tokensToCss(tokens)` ile birebir aynı olmalı. Tek istisna Cloudflare Turnstile betiği.
+- `contact` bloğunu yeniden yazan tema formu `POST /api/form`'a gönderir (alanlar: `path`, `name`, `email`,
+  `phone`, `message`, bal küpü `website`) ve `site.turnstileSiteKey` doluysa Turnstile parçacığını ekler
+  (örnek: `themes/base/components/contact.astro`); yoksa o sitede form gönderimi reddedilir.
 - Çocuk bileşene verilen `class` için stili `:global(.ad)` ile yazın (Astro stil kapsamı).
 
 ## Yerelde görmek

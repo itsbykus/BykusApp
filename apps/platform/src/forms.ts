@@ -1,10 +1,15 @@
+import { clientIp, createRateLimiter } from '@bykus/sdk'
 import { type Endpoint, ValidationError } from 'payload'
 import { activeTenantByHost, json, normalizeHost } from './render'
+import { verifyTurnstile } from './turnstile'
 
 // Sitelerdeki iletişim formu (apps/web /api/form üzerinden):
-//   POST /api/forms/submit  { host, path, name, email, phone?, message, website }
+//   POST /api/forms/submit  { host, path, name, email, phone?, message, website, turnstile? }
 // `website` bal küpü: botlar doldurur, insanlar görmez. Doluysa kaydetmeden başarı döner.
-// shortcut: IP başına hız sınırı ve Turnstile yok, Faz 7.3'te eklenecek.
+// Uç nokta herkese açık (web'i atlayıp doğrudan çağrılabilir): sınır ve Turnstile burada da uygulanır.
+// Web üzerinden gelen istekler web sunucusunun IP'siyle gelir: sınır IP + site başına.
+
+const allowSubmit = createRateLimiter(30, 10 * 60_000)
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
@@ -15,8 +20,15 @@ export const formSubmitEndpoint: Endpoint = {
     const body = (await req.json?.().catch(() => null)) as Record<string, unknown> | null
     if (!body || typeof body !== 'object') return json(400, { error: 'Geçersiz istek' })
     if (str(body.website, 200)) return json(201, { ok: true })
+    const host = normalizeHost(str(body.host, 253))
+    if (!allowSubmit(`${clientIp(req.headers) ?? 'yerel'}:${host}`)) {
+      return json(429, { error: 'Çok fazla istek. Biraz sonra deneyin.' })
+    }
+    if (!(await verifyTurnstile(body.turnstile))) {
+      return json(400, { error: 'Doğrulama başarısız', fields: ['turnstile'] })
+    }
 
-    const tenant = await activeTenantByHost(req, normalizeHost(str(body.host, 253)))
+    const tenant = await activeTenantByHost(req, host)
     if (!tenant) return json(404, { error: 'Site bulunamadı' })
 
     try {

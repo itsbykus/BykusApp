@@ -1,6 +1,7 @@
 // MCP HTTP sunucusu: POST /mcp (Streamable HTTP, durumsuz), Authorization: Bearer bk_...
 import { createServer, type IncomingMessage } from 'node:http'
 import { markdownConverters } from '@bykus/platform/markdown'
+import { clientIp, createRateLimiter } from '@bykus/sdk'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { Payload } from 'payload'
 import { resolveApiKey } from './context'
@@ -35,9 +36,24 @@ const jsonError = (status: number, message: string, headers: Record<string, stri
   body: JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message }, id: null }),
 })
 
+const ipOf = (req: IncomingMessage) =>
+  clientIp({
+    get: (name) => {
+      const value = req.headers[name]
+      return Array.isArray(value) ? value.join(',') : (value ?? null)
+    },
+  }) ??
+  req.socket.remoteAddress ??
+  'bilinmiyor'
+
 /** HTTP sunucusu; testler rastgele portta açar. */
 export const createHttpServer = async (payload: Payload) => {
   const md = await markdownConverters(payload.config)
+  // IP başına (anahtar denemesi dahil, veritabanını korur) ve anahtar başına (ajan döngüsü).
+  const allowIp = createRateLimiter(300, 60_000)
+  const allowKey = createRateLimiter(120, 60_000)
+  const tooMany = () =>
+    jsonError(429, 'Çok fazla istek. Biraz sonra deneyin.', { 'Retry-After': '60' })
   return createServer(async (req, res) => {
     const send = (r: ReturnType<typeof jsonError>) => res.writeHead(r.status, r.headers).end(r.body)
     const path = new URL(req.url ?? '/', 'http://x').pathname
@@ -46,11 +62,13 @@ export const createHttpServer = async (payload: Payload) => {
     // Durumsuz sunucu: SSE akışı (GET) ve oturum silme (DELETE) yok.
     if (req.method !== 'POST') return send(jsonError(405, 'Yalnızca POST', { Allow: 'POST' }))
 
+    if (!allowIp(ipOf(req))) return send(tooMany())
     const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1]
     const ctx = await resolveApiKey(payload, token)
     if (!ctx) {
       return send(jsonError(401, 'Geçersiz API anahtarı', { 'WWW-Authenticate': 'Bearer' }))
     }
+    if (!allowKey(String(ctx.keyId))) return send(tooMany())
 
     let body: unknown
     try {

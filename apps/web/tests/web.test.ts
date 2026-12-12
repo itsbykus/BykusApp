@@ -163,9 +163,13 @@ describe('route', () => {
 })
 
 describe('iletişim formu', () => {
-  const post = (fields: Record<string, string>) => {
+  const post = (fields: Record<string, string>, ip?: string) => {
     const url = new URL('http://kafe.example.test/api/form')
-    const request = new Request(url, { method: 'POST', body: new URLSearchParams(fields) })
+    const request = new Request(url, {
+      method: 'POST',
+      body: new URLSearchParams(fields),
+      headers: ip ? { 'cf-connecting-ip': ip } : {},
+    })
     // biome-ignore lint/suspicious/noExplicitAny: testte yalnızca request ve url kullanılıyor
     return formPost({ request, url } as any)
   }
@@ -203,6 +207,39 @@ describe('iletişim formu', () => {
     expect(returnPath('/\\kotu.example')).toBe('/')
     expect(returnPath('https://kotu.example')).toBe('/')
     expect(returnPath(null)).toBe('/')
+  })
+
+  it('Turnstile belirtecini iletir; ziyaretçi IP başına sınır', async () => {
+    const fetch = stubPlatform(201, { ok: true })
+    const fields = {
+      name: 'A',
+      email: 'a@example.test',
+      message: 'x',
+      'cf-turnstile-response': 'tok',
+    }
+    for (let i = 0; i < 5; i++) {
+      const res = await post(fields, '3.3.3.3')
+      expect(res.headers.get('location')).toBe('/?form=ok#iletisim')
+    }
+    expect(
+      JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string),
+    ).toMatchObject({ turnstile: 'tok' })
+    expect((await post(fields, '3.3.3.3')).headers.get('location')).toBe('/?form=hata#iletisim')
+    expect(fetch).toHaveBeenCalledTimes(5)
+    expect((await post(fields, '4.4.4.4')).headers.get('location')).toBe('/?form=ok#iletisim')
+  })
+
+  it('Turnstile site anahtarı varsa form parçacığı ekler', async () => {
+    const { default: Contact } = await import('../../../themes/base/components/contact.astro')
+    const container = await AstroContainer.create()
+    const block = { blockType: 'contact', email: 'a@example.test' }
+    const html = await container.renderToString(Contact, {
+      props: { block, site: { turnstileSiteKey: 'site-key' } },
+    })
+    expect(html).toContain('data-sitekey="site-key"')
+    expect(await container.renderToString(Contact, { props: { block } })).not.toContain(
+      'cf-turnstile',
+    )
   })
 })
 

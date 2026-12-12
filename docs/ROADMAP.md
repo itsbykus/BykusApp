@@ -63,7 +63,7 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 - [x] 7.1 2FA (TOTP)
 - [x] 7.2 CSP (nonce) + güvenlik başlıkları
-- [ ] 7.3 Rate limit + Turnstile (form, giriş ve MCP uç noktası dahil)
+- [x] 7.3 Rate limit + Turnstile (form, giriş ve MCP uç noktası dahil)
 - [ ] 7.4 Yedekleme (pg_dump → R2) + geri yükleme testi
 - [ ] 7.5 Güvenlik incelemesi
 

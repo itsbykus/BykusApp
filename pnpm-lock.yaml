@@ -196,6 +196,9 @@ importers:
       '@bykus/registry':
         specifier: workspace:*
         version: link:../../packages/registry
+      '@bykus/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@bykus/seo':
         specifier: workspace:*
         version: link:../../packages/seo

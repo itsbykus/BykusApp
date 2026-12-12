@@ -2,7 +2,9 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { type Access, buildConfig, type CollectionConfig } from 'payload'
 import { describe, expect, it } from 'vitest'
 import {
+  clientIp,
   coreBlocks,
+  createRateLimiter,
   defineBlock,
   definePlugin,
   defineTheme,
@@ -152,5 +154,25 @@ describe('srcSet', () => {
     }
     expect(srcSet(media)).toBe('/a-640.webp 640w, /a-1600.webp 1600w')
     expect(srcSet({ url: '/a.jpg', alt: 'a' })).toBeUndefined()
+  })
+})
+
+describe('güvenlik yardımcıları', () => {
+  it('hız sınırı pencere içinde sayar, pencere bitince sıfırlar', () => {
+    const allow = createRateLimiter(2, 1000)
+    expect(allow('a', 0)).toBe(true)
+    expect(allow('a', 10)).toBe(true)
+    expect(allow('a', 20)).toBe(false)
+    expect(allow('b', 20)).toBe(true)
+    expect(allow('a', 1000)).toBe(true)
+  })
+
+  it('istemci IP: önce CF-Connecting-IP, sonra son X-Forwarded-For girdisi', () => {
+    const h = (o: Record<string, string>) => new Headers(o)
+    expect(clientIp(h({ 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '9.9.9.9' }))).toBe(
+      '1.1.1.1',
+    )
+    expect(clientIp(h({ 'x-forwarded-for': '6.6.6.6, 2.2.2.2' }))).toBe('2.2.2.2')
+    expect(clientIp(h({}))).toBeNull()
   })
 })
