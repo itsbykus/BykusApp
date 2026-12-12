@@ -124,12 +124,14 @@ const countFailure = async (req: PayloadRequest, id: number) => {
     where: { id: { equals: id } },
   })
   if (user) {
+    // Sayaç atomik artar; `user` güncel loginAttempts/lockUntil ile döner.
     await incrementLoginAttempts({
       collection: req.payload.collections.users.config,
       payload: req.payload,
       user,
     })
   }
+  return user
 }
 
 const isLocked = (user: { lockUntil?: string | null }) =>
@@ -242,10 +244,14 @@ export const totpDisableEndpoint: Endpoint = {
     if (!req.user) return json({ error: 'Giriş gerekli' }, 401)
     const user = await currentUser(req, req.user.id)
     if (!user?.totpEnabled) return json({ enabled: false })
-    if (isLocked(user)) return json({ error: 'Çok fazla hatalı deneme. Biraz sonra deneyin.' }, 429)
+    const tooMany = json({ error: 'Çok fazla hatalı deneme. Biraz sonra deneyin.' }, 429)
+    if (isLocked(user)) return tooMany
+    // Deneme koddan önce sayılır: eşzamanlı istek seli kilidi atlayamaz; başarıda sıfırlanır.
+    const counted = await countFailure(req, user.id)
+    const max = req.payload.collections.users.config.auth.maxLoginAttempts
+    if (!counted || isLocked(counted) || (counted.loginAttempts ?? 0) > max) return tooMany
     const step = check(user, (await bodyOf(req)).code)
     if (step === null || !(await consumeStep(req, user.id, step))) {
-      await countFailure(req, user.id)
       return json({ error: 'Doğrulama kodu hatalı.' }, 400)
     }
     await req.payload.update({
@@ -253,6 +259,12 @@ export const totpDisableEndpoint: Endpoint = {
       id: user.id,
       data: { totpEnabled: false },
       overrideAccess: true,
+      req,
+    })
+    await req.payload.db.updateOne({
+      collection: 'users',
+      id: user.id,
+      data: { loginAttempts: 0, lockUntil: null },
       req,
     })
     return json({ enabled: false })

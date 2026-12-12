@@ -202,21 +202,27 @@ describe('2FA akışı', () => {
         result: undefined,
       })
     }
-    const raw = await payload.db.findOne<{ loginAttempts?: number }>({
+    const raw = await payload.db.findOne<{ id: number; loginAttempts?: number }>({
       collection: 'users',
       where: { id: { equals: admin.id } },
     })
     expect(raw?.loginAttempts).toBe(1)
   })
 
-  it('kapatmada hatalı kod denemeleri hesabı kilitler', async () => {
-    let status = 0
-    for (let i = 0; i < 6 && status !== 429; i++) {
-      status = (await call(totpDisableEndpoint, admin, { code: '000000' })).status
-    }
-    expect(status).toBe(429)
+  it('kapatmada hatalı kod seli kilidi atlayamaz', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 12 }, () => call(totpDisableEndpoint, admin, { code: '000000' })),
+    )
+    const statuses = results.map((r) => r.status)
+    // En çok maxLoginAttempts (5) deneme koda ulaşır; gerisi 429.
+    expect(statuses.filter((s) => s === 400).length).toBeLessThanOrEqual(4)
+    expect(statuses).toContain(429)
     await expect(login(admin.email)).rejects.toThrow()
-    await payload.unlock({ collection: 'users', data: { email: admin.email } })
+    await payload.db.updateOne({
+      collection: 'users',
+      id: admin.id,
+      data: { loginAttempts: 0, lockUntil: null },
+    })
   })
 
   it('kullanıcı kendi koduyla kapatır', async () => {
