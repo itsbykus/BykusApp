@@ -2,11 +2,12 @@
 
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
-- **Aktif faz:** 9 — Canlıya alma (başlamadı, "devam" onayı bekleniyor)
+- **Aktif faz:** 9 — Canlıya alma
 - **Son biten adım:** Faz 8 tamam (2026-12-12): müşteri ekranı + tek adımda yeni müşteri, impersonate
   (denetim kaydıyla), platform geneli MCP anahtarı, tanıtım sitesi (kiracı olarak)
-- **Sıradaki adım:** 9.1 İlk migration + Hetzner/Coolify servisleri
-- **Durum:** faz sonu — kullanıcı onayı bekleniyor
+- **Sıradaki adım:** 9.1 kalan: Coolify'da kaynağı oluşturup ilk deploy (kullanıcı kararları bekleniyor)
+- **Durum:** yarım: 9.1 repo tarafı bitti (migration, Dockerfile, compose, CI docker işi, DEPLOY.md);
+  sunucu/alan adı/R2 kararları kullanıcıda
 
 ## Açık notlar / kararlar
 
@@ -129,3 +130,11 @@
   Fiyat yazılmadı (ticari karar); KVKK/gizlilik sayfası yok (metin kullanıcıdan gelmeli). İletişim
   formu mesajları platform kiracısının "Gelen mesajlar"ına düşer. Yerel DB'ye kuruldu, tarayıcıda denendi.
   Faz 9'da canlı alan adıyla bir kez çalıştırılmalı.
+- Faz 9.1 (repo): ilk migration `apps/platform/src/migrations` (Biome dışı). Canlıda platform konteyneri
+  açılışta `payload migrate` çalıştırır; MCP migration çalıştırmaz. Tek `Dockerfile` (hedefler platform/
+  web/mcp, node:26-slim, pnpm 12.21.0), `docker-compose.yml` (Coolify Docker Compose, postgres:18).
+  Platform imajında fontconfig + fonts-dejavu-core ve PGDG postgresql-client-18 (`PG_BIN`). İmajlar tüm
+  workspace'i taşır (shortcut, Dockerfile'da). Web sağlık uç noktası `/api/health` (platformdan bağımsız).
+  web'in `PLATFORM_URL`'i panelin dış adresi (medya adresleri onunla tamamlanıyor). Yerelde Docker yok:
+  CI `docker` işi compose'u boş DB ile kaldırıp doğruluyor. Gizli dosyaya (`~/.secrets`) erişim bu
+  oturumda reddedildi: Coolify/Hetzner/Cloudflare işlemleri kullanıcı onayı/erişimiyle.
