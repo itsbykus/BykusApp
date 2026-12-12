@@ -111,8 +111,8 @@ describe.skipIf(!process.env.PG_BIN)('geri yükleme testi (gerçek PostgreSQL)',
     for (const table of ['tenants', 'plans', 'pages', 'users']) {
       expect(await count(target, table)).toBe(await count(source, table))
     }
-    const title = await runPg('psql', ['-At', '-c', 'SELECT title FROM pages LIMIT 1'], target)
-    expect(title.trim()).toBe('Yedeklenen')
+    const sql = "SELECT count(*) FROM pages WHERE title = 'Yedeklenen'"
+    expect((await runPg('psql', ['-At', '-c', sql], target)).trim()).toBe('1')
     // --clean: dolu hedefe ikinci kez yükleme çakışmadan çalışır.
     await restoreDatabase(target, file)
     expect(await count(target, 'pages')).toBe(await count(source, 'pages'))

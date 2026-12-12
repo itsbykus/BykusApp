@@ -147,6 +147,8 @@ export const Users: CollectionConfig = {
     defaultColumns: ['email', 'name', 'tenants'],
   },
   auth: {
+    // Payload varsayılanı secure: false; https'te çerez yalnızca şifreli bağlantıda gider.
+    cookies: { secure: Boolean(process.env.PLATFORM_URL?.startsWith('https://')), sameSite: 'Lax' },
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000,
   },
