@@ -28,9 +28,11 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { SeoAudit as SeoAudit_315a78920d805e7f3537dc930034b7fd } from '../../../components/SeoAudit'
 import { ApiKeyGenerate as ApiKeyGenerate_138974bd13e2a24322f38354decc1b36 } from '../../../components/ApiKeyGenerate'
 import { GlobalViewRedirect as GlobalViewRedirect_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
+import { CustomersNavLink as CustomersNavLink_cdc4825259a67fc2c9f52b056465bdf8 } from '../../../components/CustomersNavLink'
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { LoginView as LoginView_cc0df8ef14de24b2614d8a3a970f5b23 } from '../../../components/LoginView'
+import { CustomersView as CustomersView_651ccb83a15445e49c47f98623237a13 } from '../../../components/CustomersView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -65,8 +67,10 @@ export const importMap = {
   "/components/SeoAudit#SeoAudit": SeoAudit_315a78920d805e7f3537dc930034b7fd,
   "/components/ApiKeyGenerate#ApiKeyGenerate": ApiKeyGenerate_138974bd13e2a24322f38354decc1b36,
   "@payloadcms/plugin-multi-tenant/rsc#GlobalViewRedirect": GlobalViewRedirect_d6d5f193a167989e2ee7d14202901e62,
+  "/components/CustomersNavLink#CustomersNavLink": CustomersNavLink_cdc4825259a67fc2c9f52b056465bdf8,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,
   "/components/LoginView#LoginView": LoginView_cc0df8ef14de24b2614d8a3a970f5b23,
+  "/components/CustomersView#CustomersView": CustomersView_651ccb83a15445e49c47f98623237a13,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

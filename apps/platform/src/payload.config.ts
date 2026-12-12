@@ -21,6 +21,7 @@ import { Redirects } from './collections/Redirects'
 import { SiteSettings } from './collections/SiteSettings'
 import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
+import { onboardEndpoint } from './customers'
 import { formSubmitEndpoint } from './forms'
 import { ogEndpoint } from './og'
 import { gatedPluginCollections } from './plan'
@@ -118,7 +119,13 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' — Bykus' },
     // İki adımlı doğrulama kodu alanlı giriş formu (bkz. totp.ts).
-    components: { views: { login: { Component: '/components/LoginView#LoginView' } } },
+    components: {
+      views: {
+        login: { Component: '/components/LoginView#LoginView' },
+        customers: { Component: '/components/CustomersView#CustomersView', path: '/musteriler' },
+      },
+      afterNavLinks: ['/components/CustomersNavLink#CustomersNavLink'],
+    },
     importMap: { baseDir: dirname },
   },
   i18n: {
@@ -140,7 +147,7 @@ export default buildConfig({
     AuditLogs,
     ...gatedPluginCollections,
   ]),
-  endpoints: [renderEndpoint, siteIndexEndpoint, ogEndpoint, formSubmitEndpoint],
+  endpoints: [renderEndpoint, siteIndexEndpoint, ogEndpoint, formSubmitEndpoint, onboardEndpoint],
   editor: lexicalEditor(),
   secret,
   // Saldırı yüzeyini küçültmek için GraphQL kapalı; renderer ve MCP REST/Local API kullanır.
