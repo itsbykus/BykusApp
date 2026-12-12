@@ -18,7 +18,7 @@ Thumbs.db
 
 # Yerel geliştirme veritabanı ve yüklenen dosyalar
 .data/
-apps/platform/media/
+apps/*/media/
 next-env.d.ts
 *.tsbuildinfo
 .playwright-mcp/
