@@ -227,6 +227,11 @@ export interface Domain {
   tenant?: (number | null) | Tenant;
   hostname: string;
   primary?: boolean | null;
+  cloudflareId?: string | null;
+  /**
+   * Özel alan adlarında: müşteri CNAME kaydını platformun site adresine yönlendirince "active" olur. Yenilemek için kaydedin.
+   */
+  sslStatus?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -797,6 +802,8 @@ export interface DomainsSelect<T extends boolean = true> {
   tenant?: T;
   hostname?: T;
   primary?: T;
+  cloudflareId?: T;
+  sslStatus?: T;
   updatedAt?: T;
   createdAt?: T;
 }
