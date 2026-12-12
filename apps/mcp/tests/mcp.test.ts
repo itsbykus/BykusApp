@@ -394,7 +394,7 @@ describe('araçlar', () => {
 
 describe('platform anahtarı (süper yönetici)', () => {
   const issuePlatformKey = async (actor: User, scopes: string[]) => {
-    const { PlatformKeys } = await import('@bykus/platform/collections/PlatformKeys')
+    const { platformKeyGenerateEndpoint } = await import('@bykus/platform/collections/PlatformKeys')
     const doc = await payload.create({
       collection: 'platform-keys',
       data: { name: 'platform', scopes: scopes as never },
@@ -403,8 +403,8 @@ describe('platform anahtarı (süper yönetici)', () => {
     })
     const req = await createLocalReq({ user: as(actor) }, payload)
     Object.assign(req, { routeParams: { id: String(doc.id) } })
-    const res = await PlatformKeys.endpoints?.[0]?.handler(req)
-    return { id: doc.id, key: (await res?.json()).key as string }
+    const res = await platformKeyGenerateEndpoint.handler(req)
+    return { id: doc.id, key: (await res.json()).key as string }
   }
 
   let admin: User

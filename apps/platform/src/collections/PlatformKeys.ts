@@ -3,6 +3,8 @@ import { superAdminOnly } from '../access'
 import { generatePlatformKey, PLATFORM_SCOPES } from '../api-keys'
 import { keyGenerateEndpoint, pinIdentity } from './ApiKeys'
 
+export const platformKeyGenerateEndpoint = keyGenerateEndpoint('platform-keys', generatePlatformKey)
+
 /**
  * Platform geneli MCP anahtarları (süper yönetici): siteler arası yönetim araçları (`bka_` öneki).
  * Kiracıya bağlı değildir; site içeriğini değiştirmez (bunun için site anahtarı). Anahtar oluşturan
@@ -23,7 +25,7 @@ export const PlatformKeys: CollectionConfig = {
     delete: superAdminOnly,
   },
   hooks: { beforeChange: [pinIdentity] },
-  endpoints: [keyGenerateEndpoint('platform-keys', generatePlatformKey)],
+  endpoints: [platformKeyGenerateEndpoint],
   fields: [
     { name: 'name', label: 'Ad', type: 'text', required: true, maxLength: 100 },
     {
