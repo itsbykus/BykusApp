@@ -136,6 +136,8 @@ export const cacheHeaders = (status: number, preview: boolean): Record<string, s
   }
   return {
     ...SECURITY_HEADERS,
+    // CSP frame-ancestors'a ek (eski tarayıcılar). Önizleme panelde çerçevelendiği için orada yok.
+    'X-Frame-Options': 'SAMEORIGIN',
     'Cache-Control':
       status === 200
         ? 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400'

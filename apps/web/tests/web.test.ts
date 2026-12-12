@@ -328,6 +328,14 @@ describe('yardımcılar', () => {
     expect(cacheHeaders(404, false)['Cache-Control']).toBe('public, max-age=0, s-maxage=60')
   })
 
+  it('güvenlik başlıkları: önizleme dışı çerçevelenemez, önizleme panelde açılır', () => {
+    const live = cacheHeaders(200, false)
+    expect(live['X-Frame-Options']).toBe('SAMEORIGIN')
+    expect(live['X-Content-Type-Options']).toBe('nosniff')
+    expect(live['Permissions-Policy']).toContain('camera=()')
+    expect(cacheHeaders(200, true)['X-Frame-Options']).toBeUndefined()
+  })
+
   it('absolutizeMedia yalnızca /api/media/ adreslerini tamamlar', () => {
     const out = absolutizeMedia(
       { image: { url: '/api/media/file/a.png' }, action: { url: '/iletisim' } },

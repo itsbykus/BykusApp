@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     localPatterns: [
       {
@@ -22,6 +23,29 @@ const nextConfig: NextConfig = {
     }
 
     return webpackConfig
+  },
+  // Tüm yanıtlar (API dahil). Panelin CSP'si istek başına nonce ile src/proxy.ts'te.
+  async headers() {
+    const https = process.env.PLATFORM_URL?.startsWith('https://')
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), payment=()',
+          },
+          // Canlı önizleme açılır pencere modu opener ilişkisi ister.
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          ...(https
+            ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+            : []),
+        ],
+      },
+    ]
   },
   async redirects() {
     return [{ source: '/', destination: '/admin', permanent: false }]

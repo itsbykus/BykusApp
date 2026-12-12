@@ -81,6 +81,10 @@ themes/<id>/
   niteliğini blok düzenine göre yazın (örnek: `themes/base/parts/Image.astro`).
 - Bileşenler JS göndermez (Astro varsayılanı). İstemci betiği gerekiyorsa önce tartışın: hedef sayfa başı
   JS ≈ 0.
+- **CSP (hash tabanlı):** `<style>` blokları ve Astro'nun işlediği betikler serbest. Satır içi `style=""`
+  niteliği, `is:inline` betik, `onclick` gibi olay nitelikleri ve dış kaynak (CDN font/betik) tarayıcıda
+  engellenir. Görseller `https:` adreslerinden yüklenebilir. Tokenların `<style>`'ı sayfada hash'lenir:
+  içeriği `tokensToCss(tokens)` ile birebir aynı olmalı.
 - Çocuk bileşene verilen `class` için stili `:global(.ad)` ile yazın (Astro stil kapsamı).
 
 ## Yerelde görmek

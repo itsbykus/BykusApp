@@ -3,8 +3,8 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 7 — Güvenlik sertleştirme
-- **Son biten adım:** 7.1 2FA (TOTP) (2026-12-12)
-- **Sıradaki adım:** 7.2 CSP (nonce) + güvenlik başlıkları
+- **Son biten adım:** 7.2 CSP + güvenlik başlıkları (2026-12-12)
+- **Sıradaki adım:** 7.3 Rate limit + Turnstile
 - **Durum:** faz ortası
 
 ## Açık notlar / kararlar
@@ -76,3 +76,14 @@
   Yanlış TOTP kodu (REST girişte `afterError`, kapatmada doğrudan) Payload deneme sayacını artırır: 5 hatada
   10 dk kilit. Kod tüketimi tek koşullu SQL UPDATE (eşzamanlı tekrar kullanım yok). 2FA açıkken anahtar
   değiştirilemez (önce kodla kapatılır). 2FA açılınca diğer açık oturumlar kapanmıyor. Tarayıcıda denendi (kur, kodsuz red, kodla giriş).
+- 2026-12-12: kullanıcı "Faz 8 bitene kadar durma" dedi: Faz 7 sonunda onay beklemeden Faz 8'e geçilir.
+- Faz 7.2: müşteri siteleri (web) CDN'de önbellekli → nonce yerine Astro `security.csp` (hash, HTTP başlığı);
+  tema token `<style>`'ı ve önizleme betiği sayfada `Astro.csp.insert*Hash` ile. Astro varsayılan 5 betik
+  hash'i ekliyor (kendi iç betikleri). CSP Astro dev sunucusunda çalışmaz: build + `lighthouse/serve.mjs`
+  ile denendi (ihlal yok). frame-ancestors: yayında 'self' (+ X-Frame-Options), önizlemede platform kökeni.
+  Panel: `src/proxy.ts` nonce + 'strict-dynamic', style-src 'unsafe-inline' (Payload satır içi stil),
+  frame-src https: (canlı önizleme müşteri alan adı). `next build && next start` ile giriş, anasayfa,
+  sayfa düzenleme, hesap ekranı denendi: ihlal yok. HSTS platformda yalnızca PLATFORM_URL https ise;
+  müşteri alan adlarında HSTS Faz 9'da Cloudflare'de. COOP platformda same-origin-allow-popups.
+- Faz 7.3 için not: 2FA kapatma denemeleri atomik SQL sayaçla; giriş yolu Payload'ın kilidini kullanıyor
+  (eşzamanlı istek selinde yarış Payload'ın kendisinde de var) → `/api/users/login` IP hız sınırı şart.

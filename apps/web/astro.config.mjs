@@ -7,7 +7,7 @@ export default defineConfig({
   trailingSlash: 'never',
   // CSP: sayfalar CDN'de önbelleklenir, bu yüzden nonce değil hash. Astro işlediği betik/stillerin
   // özetini <meta> CSP'ye yazar; elle eklenen satır içi içerik sayfada insert*Hash ile eklenir.
-  // frame-ancestors <meta>'da geçmez: başlıkta (lib/platform.ts cacheHeaders).
+  // Node adapter'ında CSP HTTP başlığıyla gider (frame-ancestors bu yüzden etkili; sayfada eklenir).
   security: {
     csp: {
       directives: [
