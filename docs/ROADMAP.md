@@ -69,8 +69,8 @@ Her faz sonunda: `pnpm lint && pnpm typecheck && pnpm test` yeşil, PROGRESS gü
 
 ## Faz 8 — Superadmin + landing
 
-- [ ] 8.1 Müşteri/paket yönetim ekranları
-- [ ] 8.2 Impersonate (denetim kaydıyla)
+- [x] 8.1 Müşteri/paket yönetim ekranları
+- [x] 8.2 Impersonate (denetim kaydıyla)
 - [ ] 8.4 Superadmin (platform geneli) MCP anahtarı: siteler arası araçlar, ayrı kapsam
 - [ ] 8.3 Platformun kendi landing sitesi (kiracı olarak)
 

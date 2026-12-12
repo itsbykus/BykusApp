@@ -3,10 +3,9 @@
 > Her adım sonunda güncellenir. Yeni oturum buradan başlar.
 
 - **Aktif faz:** 8 — Superadmin + landing
-- **Son biten adım:** Faz 7 tamam (2026-12-12): 2FA, CSP + başlıklar, hız sınırı + Turnstile,
-  yedekleme + CI'da geri yükleme testi, güvenlik incelemesi
-- **Sıradaki adım:** 8.1 Müşteri/paket yönetim ekranları
-- **Durum:** faz başı (kullanıcı onayı önceden verildi: "Faz 8 bitene kadar durma")
+- **Son biten adım:** 8.2 Impersonate (2026-12-12)
+- **Sıradaki adım:** 8.4 Superadmin (platform geneli) MCP anahtarı
+- **Durum:** faz ortası (kullanıcı onayı önceden verildi: "Faz 8 bitene kadar durma")
 
 ## Açık notlar / kararlar
 
@@ -111,3 +110,13 @@
   alan adları yalnızca süper yönetici, yönlendirme hedefi doğrulaması, dış istekler sabit adreslere (SSRF
   yok), MCP araçları kullanıcı erişimiyle, önizleme belirteci siteye bağlı, site dizini yalnızca yayındaki
   sayfalar, `pnpm audit --prod` temiz. Kalanlar SECURITY.md "Bilinen sınırlar".
+- Faz 8.1: `/admin/musteriler` (yalnızca süper yönetici; yan menüde "Müşteriler"): siteler, durum, paket,
+  sayfa/depolama kullanımı, alan adları, sahipler + "Yeni müşteri" (site + birincil alan adı + sahip
+  hesabı tek transaction; yeni sahibe rastgele ilk şifre bir kez gösterilir, var olan hesap siteye
+  sahip olarak eklenir). Paket yönetimi Payload'ın Paketler koleksiyonunda (ayrı ekran gerekmedi).
+  Davet e-postası yok (e-posta adaptörü yok).
+- Faz 8.2: "Bu kullanıcı olarak gir" (kullanıcı ekranı, süper yönetici, süper yönetici olmayan hesap):
+  imzalı 1 saatlik `bykus-impersonate` çerezi + özel auth stratejisi (JWT'den önce); süper yöneticinin
+  kendi oturumu geçerli olmalı (çıkış yapınca giriş de biter). Üstte uyarı şeridi + "Çık". Denetim
+  kaydı: `impersonate-start/end`, giriş sırasındaki her değişiklikte `impersonatedBy`. Giriş modunda
+  şifre/e-posta değişimi, 2FA ve API anahtarı üretimi engelli. Tarayıcıda denendi.
