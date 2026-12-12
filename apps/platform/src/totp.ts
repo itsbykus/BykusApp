@@ -108,9 +108,13 @@ const FAILED_USER = 'totp-failed-user'
  * Adımı tüketir: yalnızca öncekinden büyükse yazılır. Tek koşullu UPDATE, eşzamanlı iki isteğin
  * aynı kodu kullanmasını engeller; giriş işleminin transaction'ı içinde çalışır.
  */
-const consumeStep = async (req: PayloadRequest, id: number, step: number) => {
+const dbOf = async (req: PayloadRequest) => {
   const adapter = req.payload.db as unknown as PostgresAdapter
-  const db = (req.transactionID && adapter.sessions[await req.transactionID]?.db) || adapter.drizzle
+  return (req.transactionID && adapter.sessions[await req.transactionID]?.db) || adapter.drizzle
+}
+
+const consumeStep = async (req: PayloadRequest, id: number, step: number) => {
+  const db = await dbOf(req)
   const { rows } = await db.execute(
     sql`UPDATE users SET totp_last_step = ${step} WHERE id = ${id} AND (totp_last_step IS NULL OR totp_last_step < ${step}) RETURNING id`,
   )
@@ -124,14 +128,29 @@ const countFailure = async (req: PayloadRequest, id: number) => {
     where: { id: { equals: id } },
   })
   if (user) {
-    // Sayaç atomik artar; `user` güncel loginAttempts/lockUntil ile döner.
     await incrementLoginAttempts({
       collection: req.payload.collections.users.config,
       payload: req.payload,
       user,
     })
   }
-  return user
+}
+
+/**
+ * Denemeyi tek atomik UPDATE ile sayar (süresi dolan kilit sıfırlanır, sınıra ulaşan kilitlenir).
+ * Sonuç dönen satırdan okunur: eşzamanlı istekler satır kilidiyle sıralanır. Kilitliyse false.
+ */
+const countAttempt = async (req: PayloadRequest, id: number) => {
+  const { maxLoginAttempts, lockTime } = req.payload.collections.users.config.auth
+  const attempts = sql`CASE WHEN lock_until IS NOT NULL AND lock_until < now() THEN 1 ELSE COALESCE(login_attempts, 0) + 1 END`
+  const { rows } = await (await dbOf(req)).execute(
+    sql`UPDATE users SET login_attempts = ${attempts}, lock_until = CASE
+      WHEN lock_until IS NOT NULL AND lock_until >= now() THEN lock_until
+      WHEN ${attempts} >= ${maxLoginAttempts} THEN now() + ${lockTime} * interval '1 millisecond'
+      ELSE NULL END
+    WHERE id = ${id} RETURNING lock_until`,
+  )
+  return rows.length > 0 && rows[0].lock_until === null
 }
 
 const isLocked = (user: { lockUntil?: string | null }) =>
@@ -247,9 +266,7 @@ export const totpDisableEndpoint: Endpoint = {
     const tooMany = json({ error: 'Çok fazla hatalı deneme. Biraz sonra deneyin.' }, 429)
     if (isLocked(user)) return tooMany
     // Deneme koddan önce sayılır: eşzamanlı istek seli kilidi atlayamaz; başarıda sıfırlanır.
-    const counted = await countFailure(req, user.id)
-    const max = req.payload.collections.users.config.auth.maxLoginAttempts
-    if (!counted || isLocked(counted) || (counted.loginAttempts ?? 0) > max) return tooMany
+    if (!(await countAttempt(req, user.id))) return tooMany
     const step = check(user, (await bodyOf(req)).code)
     if (step === null || !(await consumeStep(req, user.id, step))) {
       return json({ error: 'Doğrulama kodu hatalı.' }, 400)
